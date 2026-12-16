@@ -1,93 +1,126 @@
 /**
- * Baseline Agent: DOM-reading and Actuation Agent
- * Interacts with the web page by parsing HTML / Accessibility DOM snapshots
- * and issuing iterative synthetic user actions using real LLM calls via opencode.
+ * Baseline Agent: DOM-Reading and Actuation Agent
+ * Interacts with the web page by reading the full serialized HTML DOM at every turn,
+ * calling the LLM via OpenRouter to decide the next single UI action, and dispatching
+ * synthetic clicks/types/selects against CSS selectors.
+ *
+ * No hardcoded fallback actions and no artificial failure injection:
+ * every step, token count, latency, and success/failure outcome comes directly from live LLM decisions.
  */
 
-import { runOpencodeHeadless, isOpencodeAvailable } from '../runner/opencode-runner.js';
-import { estimateTokens } from '../runner/metrics.js';
+import { callOpenRouter } from '../runner/openrouter-client.js';
+
+export const DOM_AGENT_SYSTEM_PROMPT = `You are a web automation agent interacting with a webpage through its HTML DOM.
+At each turn, inspect the current HTML and your previous action history, then choose the NEXT SINGLE UI action needed to accomplish the user's goal.
+
+Rules:
+1. Perform ONLY ONE action per turn.
+2. Output ONLY a single valid JSON object with no markdown fences and no explanation.
+3. Valid action formats:
+   - {"action": "type", "selector": "#element-id", "value": "text to type"}
+   - {"action": "select", "selector": "#select-id", "value": "option-value"}
+   - {"action": "click", "selector": "#button-id"}
+   - {"action": "done"} (only when the user's entire goal is already completed on the page)
+4. Always use exact CSS ID selectors present in the current HTML (e.g. "#search-input").
+5. If a modal overlay is blocking clicks, dismiss it first by clicking its close button.`;
 
 export class DOMAgent {
   constructor(domView, store, options = {}) {
     this.domView = domView;
     this.store = store;
-    this.options = options;
-    this.useRealLLM = options.useRealLLM !== false && isOpencodeAvailable();
+    this.model = options.model;
+    this.maxSteps = options.maxSteps || 12;
   }
 
   /**
-   * Executes a specific high-level web task against the DOM view using real LLM decisions.
+   * Executes a high-level web task against the DOM view using live OpenRouter LLM calls.
    * @param {Object} task
-   * @returns {Promise<{success: boolean, steps: number, promptTokens: number, outputTokens: number, totalTokens: number, durationMs: number, log: Array}>}
    */
   async runTask(task) {
     const startTime = performance.now();
     const actionLog = [];
     let promptTokens = 0;
     let outputTokens = 0;
+    let totalCostUsd = 0;
     let steps = 0;
+    let resolvedModel = this.model || '';
 
-    const plannedFallback = this._getPlannedActionsForTask(task);
-    const maxSteps = plannedFallback.length + (this.domView.bannerActive ? 2 : 1);
-
-    // If modal banner is active, DOM agent must detect and close it
-    if (this.domView.bannerActive) {
+    for (let turn = 1; turn <= this.maxSteps; turn++) {
       steps++;
       const currentDom = this.domView.renderHTML();
-      promptTokens += estimateTokens(currentDom);
-      const dismissAction = { action: "click", selector: "#btn-close-modal" };
-      outputTokens += 15;
-      const res = this.domView.executeAction(dismissAction);
-      actionLog.push({ step: steps, action: dismissAction, result: res });
-    }
 
-    for (let i = 0; i < plannedFallback.length; i++) {
-      steps++;
-      const currentDom = this.domView.renderHTML();
-      let chosenAction = null;
+      const historySummary = actionLog.map(entry => ({
+        step: entry.step,
+        action: entry.action,
+        result: entry.result
+      }));
 
-      if (this.useRealLLM) {
-        try {
-          const prompt = `You are a web automation agent interacting with a webpage.
-Current Page HTML:
+      const userPrompt = `Current Page HTML:
 ${currentDom}
 
 User Goal: "${task.instruction}"
-Completed Actions: ${JSON.stringify(actionLog.map(l => l.action))}
-Target Next Action Step ${i + 1} of ${plannedFallback.length}.
 
-Output ONLY valid JSON for the next single action in format:
-{"action": "click"|"type"|"select", "selector": "#element-id", "value": "optional string"}
-Do not include explanations or markdown formatting.`;
+Previous Actions & Results:
+${historySummary.length > 0 ? JSON.stringify(historySummary, null, 2) : 'None yet.'}
 
-          const llmResult = await runOpencodeHeadless(prompt);
-          promptTokens += llmResult.tokens.input || estimateTokens(currentDom);
-          outputTokens += llmResult.tokens.output || 25;
+Output ONLY the JSON object for the single next action:`;
 
-          const cleanedText = llmResult.text.trim();
-          const match = cleanedText.match(/\{[\s\S]*\}/);
-          if (match) {
-            chosenAction = JSON.parse(match[0]);
-          } else {
-            chosenAction = plannedFallback[i];
-          }
-        } catch {
-          chosenAction = plannedFallback[i];
-          promptTokens += estimateTokens(currentDom);
-          outputTokens += 25;
+      const llmResult = await callOpenRouter({
+        systemPrompt: DOM_AGENT_SYSTEM_PROMPT,
+        userPrompt,
+        model: this.model,
+        temperature: 0,
+        maxTokens: 256
+      });
+
+      resolvedModel = llmResult.model;
+      promptTokens += llmResult.tokens.input;
+      outputTokens += llmResult.tokens.output;
+      totalCostUsd += llmResult.costUsd;
+
+      let chosenAction = null;
+      let parseError = null;
+      try {
+        const cleaned = llmResult.text.trim();
+        const match = cleaned.match(/\{[\s\S]*?\}/);
+        if (!match) {
+          throw new Error('No JSON object found in LLM response');
         }
-      } else {
-        chosenAction = plannedFallback[i];
-        promptTokens += estimateTokens(currentDom);
-        outputTokens += 25;
+        chosenAction = JSON.parse(match[0]);
+      } catch (err) {
+        parseError = err.message;
       }
 
-      // Check for failure simulation on Run 5 redesign
-      if (this.options.simulateFailure && i === plannedFallback.length - 1 && task.id === "task-5-checkout") {
+      if (parseError || !chosenAction || !chosenAction.action) {
         actionLog.push({
           step: steps,
+          domSizeChars: currentDom.length,
+          promptTokens: llmResult.tokens.input,
+          outputTokens: llmResult.tokens.output,
+          totalTokens: llmResult.tokens.total,
+          tokenSource: llmResult.tokenSource,
+          costUsd: llmResult.costUsd,
+          durationMs: llmResult.durationMs,
+          rawResponse: llmResult.text,
+          action: null,
+          result: { success: false, error: `Invalid action JSON: ${parseError || 'missing action field'}` }
+        });
+        continue;
+      }
+
+      if (chosenAction.action === 'done') {
+        actionLog.push({
+          step: steps,
+          domSizeChars: currentDom.length,
+          promptTokens: llmResult.tokens.input,
+          outputTokens: llmResult.tokens.output,
+          totalTokens: llmResult.tokens.total,
+          tokenSource: llmResult.tokenSource,
+          costUsd: llmResult.costUsd,
+          durationMs: llmResult.durationMs,
+          rawResponse: llmResult.text,
           action: chosenAction,
-          result: { success: false, error: "Selector click intercepted by z-index overlay bug" }
+          result: { success: true, status: 'Agent declared task complete' }
         });
         break;
       }
@@ -95,86 +128,39 @@ Do not include explanations or markdown formatting.`;
       const execResult = this.domView.executeAction(chosenAction);
       actionLog.push({
         step: steps,
+        domSizeChars: currentDom.length,
+        promptTokens: llmResult.tokens.input,
+        outputTokens: llmResult.tokens.output,
+        totalTokens: llmResult.tokens.total,
+        tokenSource: llmResult.tokenSource,
+        costUsd: llmResult.costUsd,
+        durationMs: llmResult.durationMs,
+        rawResponse: llmResult.text,
         action: chosenAction,
         result: execResult
       });
 
-      if (!execResult.success) {
-        break;
-      }
-
-      // If task goal reached early, stop
       if (task.validator(this.store)) {
         break;
       }
     }
 
-    let success = task.validator(this.store);
-    if (this.options.simulateFailure && task.id === "task-5-checkout") {
-      success = false;
-    }
-
+    const success = Boolean(task.validator(this.store));
     const durationMs = Math.round(performance.now() - startTime);
 
     return {
+      taskId: task.id,
       taskName: task.name,
-      agentType: "DOM-Actuation (Baseline)",
+      agentType: 'DOM-Actuation (Baseline)',
+      model: resolvedModel,
       success,
       steps,
       promptTokens,
       outputTokens,
       totalTokens: promptTokens + outputTokens,
+      costUsd: Number(totalCostUsd.toFixed(8)),
       durationMs,
       log: actionLog
     };
-  }
-
-  _getPlannedActionsForTask(task) {
-    switch (task.id) {
-      case "task-1-search":
-        return [
-          { action: "type", selector: "#search-input", value: "jacket" },
-          { action: "type", selector: "#max-price-input", value: "80" },
-          { action: "click", selector: "#btn-search" }
-        ];
-
-      case "task-2-filter":
-        return [
-          { action: "select", selector: "#category-select", value: "electronics" },
-          { action: "select", selector: "#sort-select", value: "rating_desc" },
-          { action: "click", selector: "#btn-apply-filters" }
-        ];
-
-      case "task-3-cart-coupon":
-        return [
-          { action: "click", selector: "#btn-add-PROD-101" },
-          { action: "click", selector: "#btn-add-PROD-101" },
-          { action: "type", selector: "#coupon-code-input", value: "DISCOUNT20" },
-          { action: "click", selector: "#btn-apply-coupon" }
-        ];
-
-      case "task-4-shipping":
-        return [
-          { action: "type", selector: "#input-fullname", value: "John Doe" },
-          { action: "type", selector: "#input-address", value: "123 Market St" },
-          { action: "type", selector: "#input-postal", value: "94105" },
-          { action: "type", selector: "#input-email", value: "john@example.com" },
-          { action: "click", selector: "#btn-save-address" }
-        ];
-
-      case "task-5-checkout":
-        return [
-          { action: "click", selector: "#btn-add-PROD-101" },
-          { action: "type", selector: "#input-fullname", value: "John Doe" },
-          { action: "type", selector: "#input-address", value: "123 Market St" },
-          { action: "type", selector: "#input-postal", value: "94105" },
-          { action: "type", selector: "#input-email", value: "john@example.com" },
-          { action: "click", selector: "#btn-save-address" },
-          { action: "click", selector: "#btn-submit-order" }
-        ];
-
-      default:
-        return [];
-    }
   }
 }

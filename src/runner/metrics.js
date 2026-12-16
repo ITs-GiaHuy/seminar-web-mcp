@@ -16,6 +16,12 @@ export function estimateTokens(content) {
   return Math.ceil(str.length / 3.8);
 }
 
+function roundMetric(val) {
+  if (!val) return 0;
+  if (Math.abs(val) < 0.1) return Number(val.toFixed(6));
+  return Number(val.toFixed(2));
+}
+
 /**
  * Computes the median of a numerical array.
  * @param {number[]} values 
@@ -26,8 +32,8 @@ export function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 !== 0
-    ? sorted[mid]
-    : Number(((sorted[mid - 1] + sorted[mid]) / 2).toFixed(2));
+    ? roundMetric(sorted[mid])
+    : roundMetric((sorted[mid - 1] + sorted[mid]) / 2);
 }
 
 /**
@@ -44,16 +50,16 @@ export function computeSpread(values) {
   // Q1 and Q3
   const q1 = median(sorted.slice(0, Math.floor(sorted.length / 2)));
   const q3 = median(sorted.slice(Math.ceil(sorted.length / 2)));
-  const iqr = Number((q3 - q1).toFixed(2));
+  const iqr = roundMetric(q3 - q1);
 
   // Stddev
   const mean = values.reduce((s, x) => s + x, 0) / values.length;
   const variance = values.reduce((s, x) => s + Math.pow(x - mean, 2), 0) / values.length;
-  const std = Number(Math.sqrt(variance).toFixed(2));
+  const std = roundMetric(Math.sqrt(variance));
 
   return {
-    min: Number(min.toFixed(2)),
-    max: Number(max.toFixed(2)),
+    min: roundMetric(min),
+    max: roundMetric(max),
     median: med,
     iqr,
     std

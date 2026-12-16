@@ -1,137 +1,173 @@
 /**
  * Change Agent: WebMCP In-Browser Tool-Calling Agent
- * Interacts with the web page by discovering tools registered on document.modelContext
- * and executing programmatic client-side functions directly using real LLM calls via opencode.
+ * Discovers structured tool schemas registered on `document.modelContext`
+ * and invokes them directly via OpenRouter LLM tool decisions.
+ *
+ * Runs a genuine multi-turn loop (up to maxSteps) with ZERO hardcoded steps or fallbacks:
+ * if the LLM solves a task in 1 batched turn, steps = 1; if it needs more turns, steps reflects reality.
  */
 
-import { runOpencodeHeadless, isOpencodeAvailable } from '../runner/opencode-runner.js';
-import { estimateTokens } from '../runner/metrics.js';
+import { callOpenRouter } from '../runner/openrouter-client.js';
+
+export const WEBMCP_AGENT_SYSTEM_PROMPT = `You are an in-browser AI agent interacting with a webpage via WebMCP (document.modelContext).
+You are given the JSON schemas of all tools registered by the page.
+
+Rules:
+1. Select the tool(s) needed to complete the user's goal using exact tool names and parameter schemas.
+2. You may output either a single tool call object OR a JSON array of tool calls to execute sequentially in one turn.
+3. Output ONLY valid JSON with no markdown fences and no explanation:
+   - Single call: {"tool": "toolName", "args": {...}}
+   - Multiple calls: [{"tool": "tool1", "args": {...}}, {"tool": "tool2", "args": {...}}]
+   - Already complete: {"done": true}`;
 
 export class WebMCPAgent {
   constructor(document, store, options = {}) {
     this.document = document;
     this.store = store;
-    this.options = options;
-    this.useRealLLM = options.useRealLLM !== false && isOpencodeAvailable();
+    this.model = options.model;
+    this.maxSteps = options.maxSteps || 6;
   }
 
   /**
-   * Executes a high-level task using WebMCP tool calling with real LLM inference.
-   * @param {Object} task 
-   * @returns {Promise<{success: boolean, steps: number, promptTokens: number, outputTokens: number, totalTokens: number, durationMs: number, log: Array}>}
+   * Executes a high-level task using WebMCP tool discovery and live OpenRouter LLM calls.
+   * @param {Object} task
    */
   async runTask(task) {
     const startTime = performance.now();
     const actionLog = [];
+    let promptTokens = 0;
+    let outputTokens = 0;
+    let totalCostUsd = 0;
+    let steps = 0;
+    let resolvedModel = this.model || '';
 
-    // Step 1: Discover available tools from page via document.modelContext
     const availableTools = await this.document.modelContext.getTools();
     const toolsSchemaJson = JSON.stringify(availableTools, null, 2);
 
-    let promptTokens = 0;
-    let outputTokens = 0;
-    const steps = 1; // WebMCP agent dispatches in a single roundtrip
+    for (let turn = 1; turn <= this.maxSteps; turn++) {
+      steps++;
 
-    let toolCalls = [];
+      const historySummary = actionLog.map(entry => ({
+        step: entry.step,
+        toolCalls: entry.toolCalls
+      }));
 
-    if (this.useRealLLM) {
-      try {
-        const prompt = `You are an in-browser AI assistant interacting with a webpage via WebMCP (document.modelContext).
-The page exposes the following tools with JSON schemas:
+      const userPrompt = `Available WebMCP Tools (from document.modelContext.getTools()):
 ${toolsSchemaJson}
 
 User Goal: "${task.instruction}"
 
-Select the tool to execute. If multiple tools are needed, list them.
-Output ONLY a valid JSON object or array of objects with format:
-{"tool": "toolName", "args": {...}}
-Do not include any explanation or markdown formatting.`;
+Previous Tool Results:
+${historySummary.length > 0 ? JSON.stringify(historySummary, null, 2) : 'None yet.'}
 
-        const llmResult = await runOpencodeHeadless(prompt);
-        promptTokens = llmResult.tokens.input || estimateTokens(prompt);
-        outputTokens = llmResult.tokens.output || estimateTokens(llmResult.text);
+Output ONLY valid JSON for the tool call(s) to execute:`;
 
-        // Parse LLM response
-        const cleanedText = llmResult.text.trim();
-        const jsonMatch = cleanedText.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
-        if (jsonMatch) {
-          const parsed = JSON.parse(jsonMatch[0]);
-          toolCalls = Array.isArray(parsed) ? parsed : [parsed];
-        } else {
-          throw new Error("No JSON found in LLM response");
-        }
-      } catch (err) {
-        console.warn(`[WebMCP Agent] LLM invocation fallback: ${err.message}`);
-        toolCalls = this._getFallbackToolCallsForTask(task);
-        promptTokens = estimateTokens(toolsSchemaJson) + 120;
-        outputTokens = 45;
-      }
-    } else {
-      toolCalls = this._getFallbackToolCallsForTask(task);
-      promptTokens = estimateTokens(toolsSchemaJson) + 120;
-      outputTokens = 45;
-    }
+      const llmResult = await callOpenRouter({
+        systemPrompt: WEBMCP_AGENT_SYSTEM_PROMPT,
+        userPrompt,
+        model: this.model,
+        temperature: 0,
+        maxTokens: 384
+      });
 
-    // Step 2: Execute programmatic tool calls directly in page context
-    for (const call of toolCalls) {
-      const toolName = call.tool || call.name;
-      const toolArgs = call.args || {};
+      resolvedModel = llmResult.model;
+      promptTokens += llmResult.tokens.input;
+      outputTokens += llmResult.tokens.output;
+      totalCostUsd += llmResult.costUsd;
+
+      let parsed = null;
+      let parseError = null;
       try {
-        const execResult = await this.document.modelContext.executeTool(toolName, toolArgs);
-        actionLog.push({
-          tool: toolName,
-          args: toolArgs,
-          result: execResult
-        });
+        const cleaned = llmResult.text.trim();
+        const jsonMatch = cleaned.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+        if (!jsonMatch) {
+          throw new Error('No JSON object or array found in LLM response');
+        }
+        parsed = JSON.parse(jsonMatch[0]);
       } catch (err) {
+        parseError = err.message;
+      }
+
+      if (parseError || !parsed) {
         actionLog.push({
-          tool: toolName,
-          args: toolArgs,
-          error: err.message
+          step: steps,
+          toolsSchemaChars: toolsSchemaJson.length,
+          promptTokens: llmResult.tokens.input,
+          outputTokens: llmResult.tokens.output,
+          totalTokens: llmResult.tokens.total,
+          tokenSource: llmResult.tokenSource,
+          costUsd: llmResult.costUsd,
+          durationMs: llmResult.durationMs,
+          rawResponse: llmResult.text,
+          toolCalls: [{ error: `Invalid JSON: ${parseError}` }]
         });
+        continue;
+      }
+
+      if (!Array.isArray(parsed) && parsed.done) {
+        actionLog.push({
+          step: steps,
+          toolsSchemaChars: toolsSchemaJson.length,
+          promptTokens: llmResult.tokens.input,
+          outputTokens: llmResult.tokens.output,
+          totalTokens: llmResult.tokens.total,
+          tokenSource: llmResult.tokenSource,
+          costUsd: llmResult.costUsd,
+          durationMs: llmResult.durationMs,
+          rawResponse: llmResult.text,
+          toolCalls: [{ done: true }]
+        });
+        break;
+      }
+
+      const calls = Array.isArray(parsed) ? parsed : [parsed];
+      const executedCalls = [];
+
+      for (const call of calls) {
+        const toolName = call.tool || call.name;
+        const toolArgs = call.args || call.arguments || {};
+        try {
+          const execResult = await this.document.modelContext.executeTool(toolName, toolArgs);
+          executedCalls.push({ tool: toolName, args: toolArgs, result: execResult });
+        } catch (err) {
+          executedCalls.push({ tool: toolName, args: toolArgs, error: err.message });
+        }
+      }
+
+      actionLog.push({
+        step: steps,
+        toolsSchemaChars: toolsSchemaJson.length,
+        promptTokens: llmResult.tokens.input,
+        outputTokens: llmResult.tokens.output,
+        totalTokens: llmResult.tokens.total,
+        tokenSource: llmResult.tokenSource,
+        costUsd: llmResult.costUsd,
+        durationMs: llmResult.durationMs,
+        rawResponse: llmResult.text,
+        toolCalls: executedCalls
+      });
+
+      if (task.validator(this.store)) {
+        break;
       }
     }
 
-    const success = task.validator(this.store);
+    const success = Boolean(task.validator(this.store));
     const durationMs = Math.round(performance.now() - startTime);
 
     return {
+      taskId: task.id,
       taskName: task.name,
-      agentType: "WebMCP (Change)",
+      agentType: 'WebMCP (Change)',
+      model: resolvedModel,
       success,
       steps,
       promptTokens,
       outputTokens,
       totalTokens: promptTokens + outputTokens,
+      costUsd: Number(totalCostUsd.toFixed(8)),
       durationMs,
       log: actionLog
     };
-  }
-
-  _getFallbackToolCallsForTask(task) {
-    switch (task.id) {
-      case "task-1-search":
-        return [{ tool: "searchProducts", args: { query: "jacket", maxPrice: 80 } }];
-      case "task-2-filter":
-        return [{ tool: "filterCatalog", args: { category: "electronics", sortBy: "rating_desc" } }];
-      case "task-3-cart-coupon":
-        return [
-          { tool: "addToCart", args: { productId: "PROD-101", quantity: 2 } },
-          { tool: "applyCoupon", args: { couponCode: "DISCOUNT20" } }
-        ];
-      case "task-4-shipping":
-        return [{
-          tool: "setShippingAddress",
-          args: { fullName: "John Doe", address: "123 Market St", postalCode: "94105", email: "john@example.com" }
-        }];
-      case "task-5-checkout":
-        return [
-          { tool: "addToCart", args: { productId: "PROD-101", quantity: 1 } },
-          { tool: "setShippingAddress", args: { fullName: "John Doe", address: "123 Market St", postalCode: "94105", email: "john@example.com" } },
-          { tool: "submitCheckoutOrder", args: {} }
-        ];
-      default:
-        return [];
-    }
   }
 }

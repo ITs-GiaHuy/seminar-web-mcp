@@ -30,12 +30,14 @@ export class StoreState {
     this.shippingAddress = null;
     this.orderStatus = "browsing"; // browsing -> in_cart -> address_entered -> completed
     this.lastQuery = "";
+    this.lastMaxPrice = Infinity;
     this.selectedCategory = "all";
     this.sortBy = "default";
   }
 
   searchProducts(query = "", maxPrice = Infinity) {
     this.lastQuery = query.toLowerCase();
+    this.lastMaxPrice = maxPrice;
     return this.products.filter(p => {
       const matchesQuery = p.name.toLowerCase().includes(this.lastQuery) || p.category.includes(this.lastQuery);
       const matchesPrice = p.price <= maxPrice;

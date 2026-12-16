@@ -1,32 +1,44 @@
 {
   "runIndex": 5,
-  "timestamp": "2026-11-23T08:27:50.513Z",
+  "timestamp": "2026-12-16T07:58:19.699Z",
   "environmentVariant": "redesigned",
+  "llmProvider": "OpenRouter API",
+  "model": "upstage/solar-mini-4-5",
+  "temperature": 0,
   "baseline_dom": {
-    "totalSteps": 22,
-    "avgStepsPerTask": 4.4,
-    "totalPromptTokens": 60675,
-    "totalOutputTokens": 350,
-    "totalTokens": 61025,
-    "totalDurationMs": 3047,
-    "successCount": 4,
-    "successRate": 80,
+    "totalSteps": 24,
+    "avgStepsPerTask": 4.8,
+    "totalPromptTokens": 86608,
+    "totalOutputTokens": 483,
+    "totalTokens": 87091,
+    "totalCostUsd": 0.00196501,
+    "totalDurationMs": 33894,
+    "successCount": 5,
+    "successRate": 100,
     "tasks": [
       {
+        "taskId": "task-1-search",
         "taskName": "Product Search & Price Filter",
         "agentType": "DOM-Actuation (Baseline)",
+        "model": "upstage/solar-mini-4-5",
         "success": true,
         "steps": 3,
-        "promptTokens": 8183,
-        "outputTokens": 45,
-        "totalTokens": 8228,
-        "durationMs": 395,
+        "promptTokens": 10410,
+        "outputTokens": 57,
+        "totalTokens": 10467,
+        "costUsd": 0.00031914,
+        "durationMs": 3478,
         "log": [
           {
             "step": 1,
             "domSizeChars": 10218,
-            "promptTokens": 2726,
-            "outputTokens": 17,
+            "promptTokens": 3397,
+            "outputTokens": 21,
+            "totalTokens": 3418,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00010443,
+            "durationMs": 1223,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#search-input\", \"value\": \"jacket\"}",
             "action": {
               "action": "type",
               "selector": "#search-input",
@@ -41,8 +53,13 @@
           {
             "step": 2,
             "domSizeChars": 10224,
-            "promptTokens": 2728,
-            "outputTokens": 16,
+            "promptTokens": 3469,
+            "outputTokens": 22,
+            "totalTokens": 3491,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00010671,
+            "durationMs": 1129,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#max-price-input\", \"value\": \"80\"}",
             "action": {
               "action": "type",
               "selector": "#max-price-input",
@@ -57,8 +74,13 @@
           {
             "step": 3,
             "domSizeChars": 10226,
-            "promptTokens": 2729,
-            "outputTokens": 12,
+            "promptTokens": 3544,
+            "outputTokens": 14,
+            "totalTokens": 3558,
+            "tokenSource": "api_usage",
+            "costUsd": 0.000108,
+            "durationMs": 1122,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-search\"}",
             "action": {
               "action": "click",
               "selector": "#btn-search"
@@ -71,20 +93,28 @@
         ]
       },
       {
+        "taskId": "task-2-filter",
         "taskName": "Faceted Filtering & Sorting",
         "agentType": "DOM-Actuation (Baseline)",
+        "model": "upstage/solar-mini-4-5",
         "success": true,
         "steps": 3,
-        "promptTokens": 8193,
-        "outputTokens": 51,
-        "totalTokens": 8244,
-        "durationMs": 464,
+        "promptTokens": 10389,
+        "outputTokens": 58,
+        "totalTokens": 10447,
+        "costUsd": 0.00022877,
+        "durationMs": 3993,
         "log": [
           {
             "step": 1,
             "domSizeChars": 10218,
-            "promptTokens": 2731,
-            "outputTokens": 19,
+            "promptTokens": 3395,
+            "outputTokens": 20,
+            "totalTokens": 3415,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001439,
+            "durationMs": 1227,
+            "rawResponse": "{\"action\": \"select\", \"selector\": \"#category-select\", \"value\": \"electronics\"}",
             "action": {
               "action": "select",
               "selector": "#category-select",
@@ -99,8 +129,13 @@
           {
             "step": 2,
             "domSizeChars": 10218,
-            "promptTokens": 2731,
-            "outputTokens": 18,
+            "promptTokens": 3462,
+            "outputTokens": 21,
+            "totalTokens": 3483,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00010638,
+            "durationMs": 1197,
+            "rawResponse": "{\"action\": \"select\", \"selector\": \"#sort-select\", \"value\": \"rating_desc\"}",
             "action": {
               "action": "select",
               "selector": "#sort-select",
@@ -115,8 +150,13 @@
           {
             "step": 3,
             "domSizeChars": 10218,
-            "promptTokens": 2731,
-            "outputTokens": 14,
+            "promptTokens": 3532,
+            "outputTokens": 17,
+            "totalTokens": 3549,
+            "tokenSource": "api_usage",
+            "costUsd": 0.000108,
+            "durationMs": 1562,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-apply-filters\"}",
             "action": {
               "action": "click",
               "selector": "#btn-apply-filters"
@@ -129,20 +169,28 @@
         ]
       },
       {
+        "taskId": "task-3-cart-coupon",
         "taskName": "Cart Mutation & Promo Code",
         "agentType": "DOM-Actuation (Baseline)",
+        "model": "upstage/solar-mini-4-5",
         "success": true,
-        "steps": 4,
-        "promptTokens": 11111,
-        "outputTokens": 58,
-        "totalTokens": 11169,
-        "durationMs": 535,
+        "steps": 5,
+        "promptTokens": 17997,
+        "outputTokens": 96,
+        "totalTokens": 18093,
+        "costUsd": 0.00046157,
+        "durationMs": 6297,
         "log": [
           {
             "step": 1,
             "domSizeChars": 10218,
-            "promptTokens": 2740,
-            "outputTokens": 13,
+            "promptTokens": 3414,
+            "outputTokens": 20,
+            "totalTokens": 3434,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001496,
+            "durationMs": 1145,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-add-PROD-101\"}",
             "action": {
               "action": "click",
               "selector": "#btn-add-PROD-101"
@@ -155,8 +203,13 @@
           {
             "step": 2,
             "domSizeChars": 10401,
-            "promptTokens": 2789,
-            "outputTokens": 13,
+            "promptTokens": 3546,
+            "outputTokens": 20,
+            "totalTokens": 3566,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00010878,
+            "durationMs": 1254,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-add-PROD-101\"}",
             "action": {
               "action": "click",
               "selector": "#btn-add-PROD-101"
@@ -169,8 +222,32 @@
           {
             "step": 3,
             "domSizeChars": 10405,
-            "promptTokens": 2790,
-            "outputTokens": 19,
+            "promptTokens": 3616,
+            "outputTokens": 16,
+            "totalTokens": 3632,
+            "tokenSource": "api_usage",
+            "costUsd": 0.0001104,
+            "durationMs": 1127,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-apply-coupon\"}",
+            "action": {
+              "action": "click",
+              "selector": "#btn-apply-coupon"
+            },
+            "result": {
+              "success": false,
+              "error": "Invalid coupon code"
+            }
+          },
+          {
+            "step": 4,
+            "domSizeChars": 10410,
+            "promptTokens": 3670,
+            "outputTokens": 24,
+            "totalTokens": 3694,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00011298,
+            "durationMs": 1130,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#coupon-code-input\", \"value\": \"DISCOUNT20\"}",
             "action": {
               "action": "type",
               "selector": "#coupon-code-input",
@@ -183,10 +260,15 @@
             }
           },
           {
-            "step": 4,
-            "domSizeChars": 10415,
-            "promptTokens": 2792,
-            "outputTokens": 13,
+            "step": 5,
+            "domSizeChars": 10420,
+            "promptTokens": 3751,
+            "outputTokens": 16,
+            "totalTokens": 3767,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00011445,
+            "durationMs": 1626,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-apply-coupon\"}",
             "action": {
               "action": "click",
               "selector": "#btn-apply-coupon"
@@ -200,20 +282,28 @@
         ]
       },
       {
+        "taskId": "task-4-shipping",
         "taskName": "Customer Shipping Address Form",
         "agentType": "DOM-Actuation (Baseline)",
+        "model": "upstage/solar-mini-4-5",
         "success": true,
         "steps": 5,
-        "promptTokens": 13707,
-        "outputTokens": 85,
-        "totalTokens": 13792,
-        "durationMs": 694,
+        "promptTokens": 17863,
+        "outputTokens": 110,
+        "totalTokens": 17973,
+        "costUsd": 0.00045924,
+        "durationMs": 9287,
         "log": [
           {
             "step": 1,
             "domSizeChars": 10218,
-            "promptTokens": 2736,
-            "outputTokens": 18,
+            "promptTokens": 3415,
+            "outputTokens": 22,
+            "totalTokens": 3437,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00010509,
+            "durationMs": 4422,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-fullname\", \"value\": \"John Doe\"}",
             "action": {
               "action": "type",
               "selector": "#input-fullname",
@@ -228,8 +318,13 @@
           {
             "step": 2,
             "domSizeChars": 10226,
-            "promptTokens": 2739,
-            "outputTokens": 19,
+            "promptTokens": 3489,
+            "outputTokens": 24,
+            "totalTokens": 3513,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00010755,
+            "durationMs": 1119,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-address\", \"value\": \"123 Market St\"}",
             "action": {
               "action": "type",
               "selector": "#input-address",
@@ -244,8 +339,13 @@
           {
             "step": 3,
             "domSizeChars": 10239,
-            "promptTokens": 2742,
-            "outputTokens": 16,
+            "promptTokens": 3571,
+            "outputTokens": 25,
+            "totalTokens": 3596,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00010322,
+            "durationMs": 1638,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-postal\", \"value\": \"94105\"}",
             "action": {
               "action": "type",
               "selector": "#input-postal",
@@ -260,8 +360,13 @@
           {
             "step": 4,
             "domSizeChars": 10244,
-            "promptTokens": 2743,
-            "outputTokens": 19,
+            "promptTokens": 3655,
+            "outputTokens": 23,
+            "totalTokens": 3678,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00002947,
+            "durationMs": 1227,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-email\", \"value\": \"john@example.com\"}",
             "action": {
               "action": "type",
               "selector": "#input-email",
@@ -276,8 +381,13 @@
           {
             "step": 5,
             "domSizeChars": 10260,
-            "promptTokens": 2747,
-            "outputTokens": 13,
+            "promptTokens": 3733,
+            "outputTokens": 16,
+            "totalTokens": 3749,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00011391,
+            "durationMs": 782,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-save-address\"}",
             "action": {
               "action": "click",
               "selector": "#btn-save-address"
@@ -295,20 +405,28 @@
         ]
       },
       {
+        "taskId": "task-5-checkout",
         "taskName": "End-to-End Order Transaction",
         "agentType": "DOM-Actuation (Baseline)",
-        "success": false,
-        "steps": 7,
-        "promptTokens": 19481,
-        "outputTokens": 111,
-        "totalTokens": 19592,
-        "durationMs": 959,
+        "model": "upstage/solar-mini-4-5",
+        "success": true,
+        "steps": 8,
+        "promptTokens": 29949,
+        "outputTokens": 162,
+        "totalTokens": 30111,
+        "costUsd": 0.00049629,
+        "durationMs": 10839,
         "log": [
           {
             "step": 1,
             "domSizeChars": 10218,
-            "promptTokens": 2736,
-            "outputTokens": 13,
+            "promptTokens": 3434,
+            "outputTokens": 20,
+            "totalTokens": 3454,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001556,
+            "durationMs": 1430,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-add-PROD-101\"}",
             "action": {
               "action": "click",
               "selector": "#btn-add-PROD-101"
@@ -321,8 +439,32 @@
           {
             "step": 2,
             "domSizeChars": 10401,
-            "promptTokens": 2785,
-            "outputTokens": 18,
+            "promptTokens": 3566,
+            "outputTokens": 16,
+            "totalTokens": 3582,
+            "tokenSource": "api_usage",
+            "costUsd": 0.0001089,
+            "durationMs": 1723,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-save-address\"}",
+            "action": {
+              "action": "click",
+              "selector": "#btn-save-address"
+            },
+            "result": {
+              "success": false,
+              "error": "Missing required shipping address fields"
+            }
+          },
+          {
+            "step": 3,
+            "domSizeChars": 10427,
+            "promptTokens": 3624,
+            "outputTokens": 22,
+            "totalTokens": 3646,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00011136,
+            "durationMs": 927,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-fullname\", \"value\": \"John Doe\"}",
             "action": {
               "action": "type",
               "selector": "#input-fullname",
@@ -335,10 +477,15 @@
             }
           },
           {
-            "step": 3,
-            "domSizeChars": 10409,
-            "promptTokens": 2787,
-            "outputTokens": 19,
+            "step": 4,
+            "domSizeChars": 10435,
+            "promptTokens": 3699,
+            "outputTokens": 24,
+            "totalTokens": 3723,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00011385,
+            "durationMs": 1734,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-address\", \"value\": \"123 Market St\"}",
             "action": {
               "action": "type",
               "selector": "#input-address",
@@ -351,10 +498,15 @@
             }
           },
           {
-            "step": 4,
-            "domSizeChars": 10422,
-            "promptTokens": 2790,
-            "outputTokens": 16,
+            "step": 5,
+            "domSizeChars": 10448,
+            "promptTokens": 3781,
+            "outputTokens": 25,
+            "totalTokens": 3806,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00003349,
+            "durationMs": 1225,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-postal\", \"value\": \"94105\"}",
             "action": {
               "action": "type",
               "selector": "#input-postal",
@@ -367,10 +519,15 @@
             }
           },
           {
-            "step": 5,
-            "domSizeChars": 10427,
-            "promptTokens": 2791,
-            "outputTokens": 19,
+            "step": 6,
+            "domSizeChars": 10453,
+            "promptTokens": 3865,
+            "outputTokens": 23,
+            "totalTokens": 3888,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00003577,
+            "durationMs": 1329,
+            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-email\", \"value\": \"john@example.com\"}",
             "action": {
               "action": "type",
               "selector": "#input-email",
@@ -383,10 +540,15 @@
             }
           },
           {
-            "step": 6,
-            "domSizeChars": 10443,
-            "promptTokens": 2796,
-            "outputTokens": 13,
+            "step": 7,
+            "domSizeChars": 10469,
+            "promptTokens": 3943,
+            "outputTokens": 16,
+            "totalTokens": 3959,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00003727,
+            "durationMs": 1275,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-save-address\"}",
             "action": {
               "action": "click",
               "selector": "#btn-save-address"
@@ -402,256 +564,22 @@
             }
           },
           {
-            "step": 7,
+            "step": 8,
             "domSizeChars": 10443,
-            "promptTokens": 2796,
-            "outputTokens": 13,
+            "promptTokens": 4037,
+            "outputTokens": 16,
+            "totalTokens": 4053,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00004009,
+            "durationMs": 1180,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-submit-order\"}",
             "action": {
               "action": "click",
               "selector": "#btn-submit-order"
             },
             "result": {
-              "success": false,
-              "orderId": "ORD-1795422470486",
-              "orderStatus": "completed",
-              "totals": {
-                "subtotal": 75,
-                "discount": 0,
-                "shipping": 9.99,
-                "tax": 6,
-                "finalTotal": 90.99
-              },
-              "shippingTo": "John Doe",
-              "error": "Selector '#btn-submit-order' not clickable due to overlay z-index bug"
-            }
-          }
-        ]
-      }
-    ]
-  },
-  "change_webmcp": {
-    "totalSteps": 5,
-    "avgStepsPerTask": 1,
-    "totalPromptTokens": 3243,
-    "totalOutputTokens": 174,
-    "totalTokens": 3417,
-    "totalDurationMs": 126,
-    "successCount": 5,
-    "successRate": 100,
-    "tasks": [
-      {
-        "taskName": "Product Search & Price Filter",
-        "agentType": "WebMCP (Change)",
-        "success": true,
-        "steps": 1,
-        "promptTokens": 641,
-        "outputTokens": 18,
-        "totalTokens": 659,
-        "durationMs": 26,
-        "log": [
-          {
-            "tool": "searchProducts",
-            "args": {
-              "query": "jacket",
-              "maxPrice": 80
-            },
-            "result": {
-              "count": 2,
-              "items": [
-                {
-                  "id": "PROD-101",
-                  "name": "Waterproof Winter Jacket",
-                  "category": "apparel",
-                  "price": 75,
-                  "rating": 4.8,
-                  "inStock": true
-                },
-                {
-                  "id": "PROD-103",
-                  "name": "Lightweight Windbreaker Jacket",
-                  "category": "apparel",
-                  "price": 45,
-                  "rating": 4.3,
-                  "inStock": true
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        "taskName": "Faceted Filtering & Sorting",
-        "agentType": "WebMCP (Change)",
-        "success": true,
-        "steps": 1,
-        "promptTokens": 646,
-        "outputTokens": 22,
-        "totalTokens": 668,
-        "durationMs": 25,
-        "log": [
-          {
-            "tool": "filterCatalog",
-            "args": {
-              "category": "electronics",
-              "sortBy": "rating_desc"
-            },
-            "result": {
-              "count": 3,
-              "items": [
-                {
-                  "id": "PROD-104",
-                  "name": "Noise Cancelling Wireless Headphones",
-                  "category": "electronics",
-                  "price": 199,
-                  "rating": 4.9,
-                  "inStock": true
-                },
-                {
-                  "id": "PROD-105",
-                  "name": "Ergonomic Mechanical Keyboard",
-                  "category": "electronics",
-                  "price": 89,
-                  "rating": 4.7,
-                  "inStock": true
-                },
-                {
-                  "id": "PROD-106",
-                  "name": "USB-C Fast Charging Hub",
-                  "category": "electronics",
-                  "price": 35,
-                  "rating": 4.4,
-                  "inStock": true
-                }
-              ]
-            }
-          }
-        ]
-      },
-      {
-        "taskName": "Cart Mutation & Promo Code",
-        "agentType": "WebMCP (Change)",
-        "success": true,
-        "steps": 1,
-        "promptTokens": 655,
-        "outputTokens": 33,
-        "totalTokens": 688,
-        "durationMs": 25,
-        "log": [
-          {
-            "tool": "addToCart",
-            "args": {
-              "productId": "PROD-101",
-              "quantity": 2
-            },
-            "result": {
               "success": true,
-              "cart": [
-                {
-                  "productId": "PROD-101",
-                  "name": "Waterproof Winter Jacket",
-                  "quantity": 2,
-                  "unitPrice": 75
-                }
-              ],
-              "totalItems": 2
-            }
-          },
-          {
-            "tool": "applyCoupon",
-            "args": {
-              "couponCode": "DISCOUNT20"
-            },
-            "result": {
-              "success": true,
-              "discountRate": 0.2,
-              "message": "Applied 20% discount"
-            }
-          }
-        ]
-      },
-      {
-        "taskName": "Customer Shipping Address Form",
-        "agentType": "WebMCP (Change)",
-        "success": true,
-        "steps": 1,
-        "promptTokens": 650,
-        "outputTokens": 36,
-        "totalTokens": 686,
-        "durationMs": 23,
-        "log": [
-          {
-            "tool": "setShippingAddress",
-            "args": {
-              "fullName": "John Doe",
-              "address": "123 Market St",
-              "postalCode": "94105",
-              "email": "john@example.com"
-            },
-            "result": {
-              "success": true,
-              "shippingAddress": {
-                "fullName": "John Doe",
-                "address": "123 Market St",
-                "postalCode": "94105",
-                "email": "john@example.com"
-              }
-            }
-          }
-        ]
-      },
-      {
-        "taskName": "End-to-End Order Transaction",
-        "agentType": "WebMCP (Change)",
-        "success": true,
-        "steps": 1,
-        "promptTokens": 651,
-        "outputTokens": 65,
-        "totalTokens": 716,
-        "durationMs": 27,
-        "log": [
-          {
-            "tool": "addToCart",
-            "args": {
-              "productId": "PROD-101",
-              "quantity": 1
-            },
-            "result": {
-              "success": true,
-              "cart": [
-                {
-                  "productId": "PROD-101",
-                  "name": "Waterproof Winter Jacket",
-                  "quantity": 1,
-                  "unitPrice": 75
-                }
-              ],
-              "totalItems": 1
-            }
-          },
-          {
-            "tool": "setShippingAddress",
-            "args": {
-              "fullName": "John Doe",
-              "address": "123 Market St",
-              "postalCode": "94105",
-              "email": "john@example.com"
-            },
-            "result": {
-              "success": true,
-              "shippingAddress": {
-                "fullName": "John Doe",
-                "address": "123 Market St",
-                "postalCode": "94105",
-                "email": "john@example.com"
-              }
-            }
-          },
-          {
-            "tool": "submitCheckoutOrder",
-            "args": {},
-            "result": {
-              "success": true,
-              "orderId": "ORD-1795422470486",
+              "orderId": "ORD-1797407897135",
               "orderStatus": "completed",
               "totals": {
                 "subtotal": 75,
@@ -662,6 +590,364 @@
               },
               "shippingTo": "John Doe"
             }
+          }
+        ]
+      }
+    ]
+  },
+  "change_webmcp": {
+    "totalSteps": 8,
+    "avgStepsPerTask": 1.6,
+    "totalPromptTokens": 9529,
+    "totalOutputTokens": 245,
+    "totalTokens": 9774,
+    "totalCostUsd": 0.00019776,
+    "totalDurationMs": 7783,
+    "successCount": 5,
+    "successRate": 100,
+    "tasks": [
+      {
+        "taskId": "task-1-search",
+        "taskName": "Product Search & Price Filter",
+        "agentType": "WebMCP (Change)",
+        "model": "upstage/solar-mini-4-5",
+        "success": true,
+        "steps": 1,
+        "promptTokens": 1105,
+        "outputTokens": 26,
+        "totalTokens": 1131,
+        "costUsd": 0.00003627,
+        "durationMs": 1126,
+        "log": [
+          {
+            "step": 1,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1105,
+            "outputTokens": 26,
+            "totalTokens": 1131,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00003627,
+            "durationMs": 1125,
+            "rawResponse": "{\"tool\": \"searchProducts\", \"args\": {\"query\": \"jacket\", \"maxPrice\": 80}}",
+            "toolCalls": [
+              {
+                "tool": "searchProducts",
+                "args": {
+                  "query": "jacket",
+                  "maxPrice": 80
+                },
+                "result": {
+                  "count": 2,
+                  "items": [
+                    {
+                      "id": "PROD-101",
+                      "name": "Waterproof Winter Jacket",
+                      "category": "apparel",
+                      "price": 75,
+                      "rating": 4.8,
+                      "inStock": true
+                    },
+                    {
+                      "id": "PROD-103",
+                      "name": "Lightweight Windbreaker Jacket",
+                      "category": "apparel",
+                      "price": 45,
+                      "rating": 4.3,
+                      "inStock": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "taskId": "task-2-filter",
+        "taskName": "Faceted Filtering & Sorting",
+        "agentType": "WebMCP (Change)",
+        "model": "upstage/solar-mini-4-5",
+        "success": true,
+        "steps": 1,
+        "promptTokens": 1103,
+        "outputTokens": 25,
+        "totalTokens": 1128,
+        "costUsd": 0.00003609,
+        "durationMs": 1178,
+        "log": [
+          {
+            "step": 1,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1103,
+            "outputTokens": 25,
+            "totalTokens": 1128,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00003609,
+            "durationMs": 1177,
+            "rawResponse": "{\"tool\": \"filterCatalog\", \"args\": {\"category\": \"electronics\", \"sortBy\": \"rating_desc\"}}",
+            "toolCalls": [
+              {
+                "tool": "filterCatalog",
+                "args": {
+                  "category": "electronics",
+                  "sortBy": "rating_desc"
+                },
+                "result": {
+                  "count": 3,
+                  "items": [
+                    {
+                      "id": "PROD-104",
+                      "name": "Noise Cancelling Wireless Headphones",
+                      "category": "electronics",
+                      "price": 199,
+                      "rating": 4.9,
+                      "inStock": true
+                    },
+                    {
+                      "id": "PROD-105",
+                      "name": "Ergonomic Mechanical Keyboard",
+                      "category": "electronics",
+                      "price": 89,
+                      "rating": 4.7,
+                      "inStock": true
+                    },
+                    {
+                      "id": "PROD-106",
+                      "name": "USB-C Fast Charging Hub",
+                      "category": "electronics",
+                      "price": 35,
+                      "rating": 4.4,
+                      "inStock": true
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "taskId": "task-3-cart-coupon",
+        "taskName": "Cart Mutation & Promo Code",
+        "agentType": "WebMCP (Change)",
+        "model": "upstage/solar-mini-4-5",
+        "success": true,
+        "steps": 2,
+        "promptTokens": 2372,
+        "outputTokens": 50,
+        "totalTokens": 2422,
+        "costUsd": 0.00002186,
+        "durationMs": 1844,
+        "log": [
+          {
+            "step": 1,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1122,
+            "outputTokens": 29,
+            "totalTokens": 1151,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00000949,
+            "durationMs": 921,
+            "rawResponse": "{\"tool\": \"addToCart\", \"args\": {\"productId\": \"PROD-101\", \"quantity\": 2}}",
+            "toolCalls": [
+              {
+                "tool": "addToCart",
+                "args": {
+                  "productId": "PROD-101",
+                  "quantity": 2
+                },
+                "result": {
+                  "success": true,
+                  "cart": [
+                    {
+                      "productId": "PROD-101",
+                      "name": "Waterproof Winter Jacket",
+                      "quantity": 2,
+                      "unitPrice": 75
+                    }
+                  ],
+                  "totalItems": 2
+                }
+              }
+            ]
+          },
+          {
+            "step": 2,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1250,
+            "outputTokens": 21,
+            "totalTokens": 1271,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001237,
+            "durationMs": 920,
+            "rawResponse": "{\"tool\": \"applyCoupon\", \"args\": {\"couponCode\": \"DISCOUNT20\"}}",
+            "toolCalls": [
+              {
+                "tool": "applyCoupon",
+                "args": {
+                  "couponCode": "DISCOUNT20"
+                },
+                "result": {
+                  "success": true,
+                  "discountRate": 0.2,
+                  "message": "Applied 20% discount"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "taskId": "task-4-shipping",
+        "taskName": "Customer Shipping Address Form",
+        "agentType": "WebMCP (Change)",
+        "model": "upstage/solar-mini-4-5",
+        "success": true,
+        "steps": 1,
+        "promptTokens": 1123,
+        "outputTokens": 50,
+        "totalTokens": 1173,
+        "costUsd": 0.00003969,
+        "durationMs": 1071,
+        "log": [
+          {
+            "step": 1,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1123,
+            "outputTokens": 50,
+            "totalTokens": 1173,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00003969,
+            "durationMs": 1069,
+            "rawResponse": "{\"tool\": \"setShippingAddress\", \"args\": {\"fullName\": \"John Doe\", \"address\": \"123 Market St\", \"postalCode\": \"94105\", \"email\": \"john@example.com\"}}",
+            "toolCalls": [
+              {
+                "tool": "setShippingAddress",
+                "args": {
+                  "fullName": "John Doe",
+                  "address": "123 Market St",
+                  "postalCode": "94105",
+                  "email": "john@example.com"
+                },
+                "result": {
+                  "success": true,
+                  "shippingAddress": {
+                    "fullName": "John Doe",
+                    "address": "123 Market St",
+                    "postalCode": "94105",
+                    "email": "john@example.com"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "taskId": "task-5-checkout",
+        "taskName": "End-to-End Order Transaction",
+        "agentType": "WebMCP (Change)",
+        "model": "upstage/solar-mini-4-5",
+        "success": true,
+        "steps": 3,
+        "promptTokens": 3826,
+        "outputTokens": 94,
+        "totalTokens": 3920,
+        "costUsd": 0.00006385,
+        "durationMs": 2564,
+        "log": [
+          {
+            "step": 1,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1142,
+            "outputTokens": 29,
+            "totalTokens": 1171,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001009,
+            "durationMs": 902,
+            "rawResponse": "{\"tool\": \"addToCart\", \"args\": {\"productId\": \"PROD-101\", \"quantity\": 1}}",
+            "toolCalls": [
+              {
+                "tool": "addToCart",
+                "args": {
+                  "productId": "PROD-101",
+                  "quantity": 1
+                },
+                "result": {
+                  "success": true,
+                  "cart": [
+                    {
+                      "productId": "PROD-101",
+                      "name": "Waterproof Winter Jacket",
+                      "quantity": 1,
+                      "unitPrice": 75
+                    }
+                  ],
+                  "totalItems": 1
+                }
+              }
+            ]
+          },
+          {
+            "step": 2,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1270,
+            "outputTokens": 50,
+            "totalTokens": 1320,
+            "tokenSource": "api_usage",
+            "costUsd": 0.0000441,
+            "durationMs": 738,
+            "rawResponse": "{\"tool\": \"setShippingAddress\", \"args\": {\"fullName\": \"John Doe\", \"address\": \"123 Market St\", \"postalCode\": \"94105\", \"email\": \"john@example.com\"}}",
+            "toolCalls": [
+              {
+                "tool": "setShippingAddress",
+                "args": {
+                  "fullName": "John Doe",
+                  "address": "123 Market St",
+                  "postalCode": "94105",
+                  "email": "john@example.com"
+                },
+                "result": {
+                  "success": true,
+                  "shippingAddress": {
+                    "fullName": "John Doe",
+                    "address": "123 Market St",
+                    "postalCode": "94105",
+                    "email": "john@example.com"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "step": 3,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1414,
+            "outputTokens": 15,
+            "totalTokens": 1429,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00000966,
+            "durationMs": 919,
+            "rawResponse": "{\"tool\": \"submitCheckoutOrder\", \"args\": {}}",
+            "toolCalls": [
+              {
+                "tool": "submitCheckoutOrder",
+                "args": {},
+                "result": {
+                  "success": true,
+                  "orderId": "ORD-1797407899699",
+                  "orderStatus": "completed",
+                  "totals": {
+                    "subtotal": 75,
+                    "discount": 0,
+                    "shipping": 9.99,
+                    "tax": 6,
+                    "finalTotal": 90.99
+                  },
+                  "shippingTo": "John Doe"
+                }
+              }
+            ]
           }
         ]
       }

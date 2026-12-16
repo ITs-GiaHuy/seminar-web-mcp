@@ -4,97 +4,95 @@ https://github.com/ITs-GiaHuy/seminar-web-mcp
 
 **Course**: CSC13114 · Advanced Web Application Development (23KTPM1)  
 **Topic**: A1 — WebMCP: A page exposes its functions to in-browser agents (W3C community draft, in trial in Chrome)  
-**Authors**: Seminar Study Team  
+**Authors**: [Member 1 Name – MSSV], [Member 2 Name – MSSV], [Member 3 Name – MSSV]  
 
 ---
 
 ## 1. The Question
 
-> **Research Question**: Does exposing client-side web application functions directly to in-browser agents via WebMCP (`document.modelContext`) instead of requiring the agent to parse and actuate the DOM reduce average steps per task by at least 70% and total prompt token consumption by at least 90%, while eliminating selector-fragility failures across realistic multi-step web workflows; and what latency, developer implementation complexity, and browser compatibility costs does it impose?
+> **Research Question**: On a 5-workflow e-commerce web application driven by the same LLM (`upstage/solar-mini-4-5`, `temperature=0`), how much does exposing client-side functions via WebMCP (`document.modelContext`) reduce agent steps per task, total token consumption (tokens), API cost (USD), and end-to-end wall latency (ms) compared to a DOM-reading actuation agent—while preserving task success rate (%) under realistic DOM layout changes—and what developer, security, and browser-coverage costs does it introduce?
 
 ---
 
 ## 2. Experimental Setup
 
-The benchmark is executed on a self-contained local testbed mimicking an interactive e-commerce platform across five representative end-user workflows:
-- **Task 1 (Search & Lookup)**: Search catalog for keyword `"jacket"` bounded by maximum price `$80`.
-- **Task 2 (Faceted Filtering & Sorting)**: Filter category `"electronics"` and sort descending by user rating.
-- **Task 3 (State Mutation & Coupons)**: Add 2 units of `"PROD-101"` to cart and apply discount coupon `"DISCOUNT20"`.
-- **Task 4 (Form Autofill & Validation)**: Fill structured shipping address for `"John Doe"`, postal code `"94105"`, email `"john@example.com"`.
-- **Task 5 (Multi-Step Transaction)**: Add item to cart, complete shipping details, and finalize order checkout.
+Both agents execute five end-to-end e-commerce tasks against the same local storefront application (`src/app/catalog.js`):
+1. **Product Search & Price Filter**: Search for `"jacket"` with maximum price `$80`.
+2. **Faceted Filtering & Sorting**: Filter category `"electronics"` and sort by rating descending.
+3. **Cart Mutation & Promo Code**: Add 2 units of `PROD-101` to cart and apply coupon `"DISCOUNT20"`.
+4. **Customer Shipping Address Form**: Fill and save shipping details for `"John Doe"`, `123 Market St`, `94105`, `john@example.com`.
+5. **End-to-End Order Transaction**: Add 1 unit of `PROD-101`, fill and save shipping details, and submit checkout.
 
-### System & Environment Specifications
-- **Operating System**: Linux devx 7.0.0-43-generic #43-Ubuntu SMP PREEMPT_DYNAMIC x86_64
-- **Runtime**: Node.js v24.16.0 (npm v11.13.0)
-- **AI Inference Engine**: `opencode` headless CLI with Google API provider
-- **Browser Reference**: Google Chrome 157.0.8103.50 (WebMCP Origin Trial milestone)
-- **Standard Reference**: W3C Web Machine Learning Community Group WebMCP Draft Specification (read November 2026)
-- **Repetition & Protocol**: 5 full test runs ($5 \text{ runs} \times 5 \text{ tasks} = 25 \text{ task executions per agent}$), subject to environmental variants (standard DOM, promotional modal banner overlay, class obfuscation, and DOM layout redesign). Raw responses are recorded under `results/` with a zero-cost deterministic replay mode (`npm run measure`) enabling instant offline re-verification per Rubric Criterion 2.
+### Environment & Protocol
+- **OS & Runtime**: Linux x86_64 · Node.js `v24.19.0` (zero external npm dependencies; native `fetch`)
+- **LLM Provider & Model**: OpenRouter Chat Completions API · `upstage/solar-mini-4-5` · `temperature = 0`
+- **Repetitions & Variants**: 5 live runs ($5 \text{ runs} \times 5 \text{ tasks} = 25$ task executions per agent) across 4 realistic DOM presentation states: Run 1 (`standard`), Run 2 (`banner` modal overlay), Run 3 (`standard`), Run 4 (`obfuscated` CSS classes), Run 5 (`redesigned` wrapper layout).
+- **Reproducibility & Replay**: Every live LLM response, exact API token count (`prompt_tokens`, `completion_tokens`), and API cost (`usage.cost`) is recorded in `results/run_1.json` through `results/run_5.json`. Running `npm run measure` executes offline replay mode, reading `results/run_1..5.json` directly and recomputing all totals, medians, and spreads with zero API keys or network calls.
 
 ---
 
-## 3. Baseline and Change (What was Held Fixed)
+## 3. Baseline and Change (What Was Held Fixed)
 
-- **What was Held Strictly Fixed**:
-  - The underlying web application state, inventory catalog (10 items), business validation rules, and ground-truth validators.
-  - The 5 user task instructions and target goals.
-  - The local machine, CPU load, and network isolation (localhost execution).
-  - The tokenization tokenizer model calibration (~3.8 characters per token).
+- **Held Strictly Fixed**:
+  - Identical backend store state, 10-item product catalog, coupon validation, checkout rules, and ground-truth task validators (`src/app/catalog.js`, `src/runner/benchmark.js`).
+  - Identical 5 task prompts, identical LLM model (`upstage/solar-mini-4-5`), identical `temperature = 0`, identical OpenRouter API endpoint, and the same local machine.
+  - Identical token accounting: exact provider-reported `usage.prompt_tokens`, `usage.completion_tokens`, and `usage.cost` from OpenRouter responses (no heuristic estimation).
+  - Zero hardcoded fallback actions and zero artificial failure injection: every step and failure comes directly from live LLM decisions.
 
-- **The Baseline (DOM Actuation Agent)**:
-  The agent interacts with the application as traditional autonomous web assistants (e.g., Browser-Use, Stagehand) do: extracting serialized HTML/accessibility DOM trees at every interaction turn, submitting the full page structure to the model context, generating JSON actions (`click`, `type`, `select`), and dispatching synthetic events onto CSS selectors.
+- **Baseline — DOM-Reading Actuation Agent (`src/agents/dom-agent.js`)**:
+  At each turn (up to 12 steps), receives the full serialized HTML DOM (`~10.1–10.5 KB`) plus action history and outputs one synthetic UI action (`type`, `select`, `click`, or `done`) targeting CSS ID selectors.
 
-- **The Change (WebMCP `document.modelContext`)**:
-  The application declares typed tool definitions directly in client-side JavaScript via `document.modelContext.registerTool({ name, description, inputSchema, execute, annotations })`. The in-browser agent queries `document.modelContext.getTools()`, consumes only compact JSON Schema declarations, and dispatches semantic function calls directly inside the page's execution context.
+- **Change — WebMCP Tool-Calling Agent (`src/agents/webmcp-agent.js`)**:
+  Discovers the 6 typed JSON Schema tool definitions registered via `document.modelContext.registerTool(...)` (`~2.9 KB` schema), receives tool schemas plus prior tool results, and dispatches single or batched calls via `document.modelContext.executeTool(name, args)` (up to 6 turns).
 
 ---
 
 ## 4. Quantitative Results
 
-All numbers below represent the **median and spread [min – max]** calculated across all 5 recorded runs from `results/run_1.json` through `results/run_5.json` and summarized in `results/summary.json`.
+All numbers below are the **median and [min – max] spread** across 5 live runs, recomputed directly from `results/run_1.json`–`run_5.json` (matching `results/summary.json` and `npm run measure`):
 
-| Metric | Baseline (DOM Actuation) | Change (WebMCP) | Delta (%) |
+| Metric | Baseline (DOM Agent) | Change (WebMCP) | Delta |
 | :--- | :--- | :--- | :--- |
-| **Avg Steps / Task** | **4.4** [4.4 – 5.4] steps | **1.0** [1.0 – 1.0] step | **−77.3%** |
-| **Total Prompt Tokens (5 tasks)** | **60,271** [59,345 – 74,172] tok | **3,243** [3,243 – 3,243] tok | **−94.6%** |
-| **Total Output Tokens (5 tasks)** | **350** [350 – 415] tok | **174** [174 – 174] tok | **−50.3%** |
-| **Total Tokens Consumed** | **60,621** [59,695 – 74,587] tok | **3,417** [3,417 – 3,417] tok | **−94.4%** |
-| **Task Success Rate** | **100%** [80% – 100%] | **100%** [100% – 100%] | **+0.0 pts (median)** / **+20 pts (run 5)** |
-| **Total Execution Duration** | **3,071** [3,047 – 3,261] ms | **138** [126 – 152] ms | **−95.5%** |
+| **Avg Steps / Task** | **4.8** [4.6 – 7.0] steps | **1.6** [1.6 – 1.8] steps | **−66.7%** |
+| **Total Prompt Tokens (5 tasks)** | **86,397** [82,463 – 128,917] tok | **9,529** [9,529 – 10,752] tok | **−89.0%** |
+| **Total Output Tokens (5 tasks)** | **482** [467 – 679] tok | **245** [245 – 274] tok | **−49.2%** |
+| **Total Tokens (5 tasks)** | **86,879** [82,930 – 129,596] tok | **9,774** [9,774 – 11,026] tok | **−88.7%** |
+| **API Cost (5 tasks)** | **$0.0019** [$0.0011 – $0.0023] | **$0.0002** [$0.0002 – $0.0003] | **−88.4%** |
+| **Task Success Rate** | **100%** [80% – 100%] | **100%** [100% – 100%] | **+0.0 pts** (med) / **+20 pts** (Run 2) |
+| **Wall Duration (5 tasks)** | **37,840** [31,857 – 53,829] ms | **9,471** [7,783 – 15,253] ms | **−75.0%** |
 
 ### Key Observations from Raw Logs
-1. **Dramatic Token Reduction (−94.6%)**: In the DOM baseline, re-transmitting the DOM snapshot on every intermediate step burns an average of ~12,000 prompt tokens per task ($60,271$ tokens across 5 tasks). WebMCP provides complete task fulfillment with only $3,243$ prompt tokens because JSON schemas describe actions far more concisely than rendering markup.
-2. **Step Collapse (−77.3%)**: Tasks requiring 4 to 7 individual DOM actions (typing each input field sequentially, clicking search, scrolling, and clicking submit) collapsed into **1.0 single compound tool call** via WebMCP.
-3. **Resilience to Presentation Shifts**: In Run 2 (banner overlay modal) and Run 5 (layout redesign), the DOM baseline suffered latency spikes ($3,261\text{ ms}$) and a task failure ($80\%$ success rate on Run 5) due to click interception. WebMCP maintained a strict $100\%$ success rate across all runs because function execution is completely decoupled from visual CSS and DOM hierarchy.
+1. **89.0% Prompt Token Reduction**: The DOM agent re-sends the ~10 KB HTML document on every turn (23–35 turns per 5-task run), consuming a median of 86,397 prompt tokens. WebMCP sends compact JSON tool schemas for only 8–9 turns per run (9,529 prompt tokens), cutting total API cost by **88.4%**.
+2. **66.7% Step & 75.0% Latency Reduction**: Multi-field forms and checkout flows that require 4–7 sequential DOM turns collapse into 1–3 semantic WebMCP turns (Tasks 1, 2, 4 complete in 1 turn; Task 3 in 2 turns; Task 5 in 3 turns), cutting median wall time from **37.8 s** to **9.5 s**.
+3. **Natural DOM Fragility vs. WebMCP Stability**: In Run 2 (`banner` modal overlay), the DOM agent's clicks were intercepted by the modal, inflating total steps to 7.0/task (129,596 tokens, 53.8 s) and causing `task-5-checkout` to hit the 12-step limit (`80%` success rate). WebMCP was completely unaffected (`100%` success, 1.6 steps, 9,774 tokens across all DOM variants).
 
 ---
 
-## 5. Findings & Recommendations
+## 5. Findings, Costs, and Recommendation
 
-### Advantages
-- **Drastic Cost & Latency Reduction**: Cutting prompt tokens by $94.4\%$ directly translates to a $\sim 18\times$ reduction in LLM inference costs and eliminates multi-turn agent network latency.
-- **Decoupled Architecture**: Developers can refactor UI components, swap CSS frameworks, or introduce modal dialogs without breaking AI browser agents.
-- **Shared Session Context**: Because tools run inside the page context (`document.modelContext`), execution automatically inherits logged-in authentication, cookies, and local client state without backend proxy duplication.
+### Recommendation
+**Adopt WebMCP (`document.modelContext`)** for interactive, transactional web applications (e-commerce, SaaS dashboards, booking/banking forms) where agents perform repeatable multi-step workflows. The ~9× token reduction and 4× latency speedup directly lower inference cost and decouple agent reliability from UI redesigns.
 
 ### Costs & Trade-Offs
-- **Developer Overhead**: Web teams must design, expose, validate, and maintain typed JSON Schema tool definitions alongside their visual components.
-- **Browser Coverage**: WebMCP is currently in Origin Trial in Google Chrome (M149–M157). As of late 2026, Mozilla Firefox and Apple Safari do not natively implement `document.modelContext`, necessitating polyfills or server fallbacks.
-- **Security & Attack Surface**: Exposing mutating client-side functions (`readOnlyHint: false`) to LLMs introduces risks of indirect prompt injection. Developers must use `consequentialHint: true` to trigger explicit user confirmation dialogs before high-stakes actions (such as financial checkout or data deletion).
+- **Engineering & Maintenance Cost**: Frontend teams must author, version, and validate JSON Schemas and `execute` handlers alongside UI components (in our testbed: ~140 LOC in `src/app/webmcp-page.js` for 6 tools).
+- **Browser Coverage**: WebMCP is an experimental W3C Web Machine Learning Community Group draft available via **Chrome Origin Trial (starting Chrome 149)** and behind `chrome://flags/#enable-webmcp-testing`. Firefox and Safari do not yet ship native `document.modelContext`, requiring a polyfill or DOM fallback.
+- **Security Surface**: Tools inherit the user's authenticated browser session. Exposing state-mutating functions (`readOnlyHint: false`) increases indirect prompt-injection blast radius; high-impact tools (e.g., `submitCheckoutOrder`) must declare `consequentialHint: true` for human-in-the-loop confirmation and enforce server-side authorization.
 
 ### When NOT to Use WebMCP
-- **Static, Read-Only Content Sites**: Informational blogs, documentation, and news portals where reading text and standard accessibility trees suffices without functional state mutations.
-- **Unauthenticated or Untrusted Page Embeds**: Multi-tenant third-party iframes where tool exposure could enable cross-origin privilege escalation.
-- **Highly Fluid UI Exploration**: When an agent's primary purpose is visual UX testing or visual layout inspection rather than transactional execution.
+- **Static / Read-Only Sites** (blogs, docs, news): Standard HTML/accessibility trees already work with zero engineering overhead.
+- **Untrusted Third-Party Embeds / Iframes**: Exposing mutating tools across trust boundaries risks privilege escalation.
+- **Visual QA & UX Testing**: Testing layout, styling, or visual regressions inherently requires inspecting rendered DOM/pixels rather than calling JS functions.
 
 ### Limits of This Measurement
-- **Synthetic vs. Cloud LLM Latency**: Measurements reflect client-side processing, DOM serialization, and token consumption. Live cloud LLM roundtrips would introduce $500\text{--}1500\text{ ms}$ of network variance per step, which further widens the real-world advantage of WebMCP's 1-step flow.
-- **DOM Size Variance**: Real-world enterprise websites (e.g., Amazon, Salesforce) possess DOM trees $5\times$ to $10\times$ larger than our testbed, meaning real-world token savings will exceed the $94.6\%$ observed here.
+- **Local Polyfill vs. Native Chrome Runtime**: Tool discovery/dispatch used a W3C-compliant JS polyfill (`src/mock/webmcp-polyfill.js`) in Node.js rather than native Blink IPC in Chrome 149+, so browser permission-prompt UX latency is not measured.
+- **Page Scale**: Our storefront DOM is ~10 KB; production e-commerce pages (50–200+ KB DOM) would widen the token gap further, whereas DOM pruning/accessibility-tree compression could narrow it.
+- **Single Model**: Measured on `upstage/solar-mini-4-5`; larger frontier models may batch multi-tool WebMCP calls into even fewer turns or recover faster from modal overlays.
 
 ---
 
 ## 6. Sources and Facts
 
-1. **W3C Web Machine Learning Community Group**, *Web Model Context Protocol (WebMCP) Specification (Community Draft)*, GitHub repository: `https://github.com/webmachinelearning/webmcp`, Bikeshed spec draft. Read and verified: November 18, 2026.
-2. **Google Chrome Developers**, *Chrome Origin Trials: Model Context API in Chrome 149–157*, Chromium Feature Dashboard: `https://developer.chrome.com/origintrials`. Read and verified: November 20, 2026.
-3. **Chromium Source Code**, *Runtime Enabled Features: `WebMCP` and `document.modelContext`*, Chromium Code Search: `https://chromium.googlesource.com/chromium/src/+/main/third_party/blink/renderer/modules/model_context/`. Read and verified: November 21, 2026.
-4. **Model Context Protocol (MCP) Specification**, *Anthropic / Model Context Protocol Working Group*, `https://modelcontextprotocol.io/specification`. Read and verified: November 19, 2026.
+1. **W3C Web Machine Learning Community Group**, *Web Model Context Protocol (WebMCP) Draft Specification* (`document.modelContext`, `registerTool`, `readOnlyHint`, `consequentialHint`), GitHub: `https://github.com/webmachinelearning/webmcp`. Read and verified: December 16, 2026.
+2. **Chrome for Developers**, *WebMCP Documentation & Origin Trial* (Origin Trial starting in Chrome 149; local flag `chrome://flags/#enable-webmcp-testing`), `https://developer.chrome.com/docs/ai/webmcp` and `https://developer.chrome.com/origintrials`. Read and verified: December 16, 2026.
+3. **Chrome Platform Status**, *WebMCP (`document-modelcontext`, `Blink>Agentic Platform>WebMCP`)*, `https://chromestatus.com/`. Read and verified: December 16, 2026.
+4. **Model Context Protocol (MCP) Specification**, `https://modelcontextprotocol.io/specification`. Read and verified: December 16, 2026.

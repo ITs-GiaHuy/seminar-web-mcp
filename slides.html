@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WebMCP vs. DOM Actuation Agents — CSC13114 Seminar (Topic A1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===========================================
+   CSS CUSTOM PROPERTIES (BLUE PROFESSIONAL)
+   Warm cream canvas + single cobalt accent.
+   =========================================== */
+:root {
+  --bg: #FDFAE7;
+  --primary: #1E2BFA;
+  --text: #111111;
+  --text-muted: #5A5A5A;
+  --text-light: #8A8A8A;
+  --accent-light: rgba(30, 43, 250, 0.08);
+  --accent-medium: rgba(30, 43, 250, 0.15);
+  --border: rgba(30, 43, 250, 0.20);
+  --card-bg: rgba(30, 43, 250, 0.04);
+  --positive: #059669;
+  --negative: #DC2626;
+  --stage-bg: #18181B;
+  --slide-bg: #FDFAE7;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ===========================================
+   BASE RESET
+   =========================================== */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* ===========================================
+   FIXED 16:9 STAGE: MANDATORY BASE STYLES
+   Slides are authored at 1920×1080 and scaled uniformly.
+   =========================================== */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+  background: var(--stage-bg, #18181B);
+  font-family: 'Inter', sans-serif;
+  color: var(--text);
+}
+
+.deck-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--stage-bg, #18181B);
+}
+
+.deck-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--slide-bg, #FDFAE7);
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  display: block;
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  background: var(--slide-bg, #FDFAE7);
+  transition: opacity 0.28s ease;
+}
+
+.slide.active,
+.slide.visible {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.deck-controls {
+  position: fixed;
+  right: 28px;
+  bottom: 24px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media print {
+  html, body {
+    width: 1920px;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+  .deck-viewport {
+    position: static;
+    overflow: visible;
+    background: #fff;
+  }
+  .deck-stage {
+    position: static;
+    width: auto;
+    height: auto;
+    transform: none !important;
+    background: none;
+  }
+  .slide {
+    position: relative;
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    width: 1920px;
+    height: 1080px;
+    break-after: page;
+    page-break-after: always;
+  }
+  .slide:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+  .deck-controls, .edit-hotzone, .edit-toggle, .edit-banner, .progress-bar {
+    display: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.2s !important;
+  }
+}
+
+/* ===========================================
+   SLIDE LAYOUT & PERSISTENT CHROME
+   =========================================== */
+.slide-inner {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  padding: 68px 96px 86px 96px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  z-index: 2;
+}
+
+.slide-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.eyebrow {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--primary);
+}
+
+.tag-pill {
+  background: var(--accent-light);
+  color: var(--primary);
+  padding: 9px 22px;
+  border-radius: 100px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+
+.slide-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 28px;
+}
+
+.slide-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid rgba(30, 43, 250, 0.14);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 17px;
+  color: var(--text-light);
+}
+.slide-footer .counter {
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.05em;
+}
+
+/* ===========================================
+   TYPOGRAPHY
+   =========================================== */
+h1 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 84px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+h1 .accent { color: var(--primary); }
+
+h2 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 50px;
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+h3 {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text);
+}
+
+p.lead {
+  font-size: 26px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+p.body {
+  font-size: 22px;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+
+p.body-sm {
+  font-size: 19px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+code.inline {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88em;
+  color: var(--primary);
+  background: var(--accent-light);
+  padding: 2px 9px;
+  border-radius: 6px;
+}
+
+.accent-line {
+  width: 68px;
+  height: 5px;
+  background: var(--primary);
+  border-radius: 3px;
+}
+
+.pos {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: var(--positive);
+}
+.neg {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: var(--negative);
+}
+
+/* ===========================================
+   COMPONENTS: CARDS, CALLOUTS, TABLES, CHARTS
+   =========================================== */
+.card {
+  background: var(--card-bg);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 28px 32px;
+}
+.card.compact {
+  border-radius: 12px;
+  padding: 22px 26px;
+}
+.card.solid {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg);
+}
+.card.solid h3, .card.solid .metric-val, .card.solid .metric-lbl { color: var(--bg); }
+.card.solid p { color: rgba(253, 250, 231, 0.86); }
+.card.solid code.inline { background: rgba(253, 250, 231, 0.16); color: var(--bg); }
+
+.split-highlight {
+  background: var(--accent-light);
+  border-left: 5px solid var(--primary);
+  border-radius: 12px;
+  padding: 28px 34px;
+}
+
+.metric-val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 58px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  color: var(--primary);
+}
+.metric-lbl {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+  margin-top: 10px;
+}
+.metric-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-top: 6px;
+}
+
+/* Numbered Insight List */
+.insight-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.insight-list li {
+  position: relative;
+  padding-left: 56px;
+}
+.insight-list .num {
+  position: absolute;
+  left: 0;
+  top: 2px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--accent-light);
+  color: var(--primary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Code Block */
+.code-card {
+  background: #141824;
+  color: #E8ECF4;
+  border-radius: 14px;
+  padding: 32px 36px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 20px;
+  line-height: 1.62;
+  white-space: pre;
+  overflow: hidden;
+}
+.code-card .kw  { color: #93C5FD; }
+.code-card .fn  { color: #FDE68A; }
+.code-card .str { color: #86EFAC; }
+.code-card .cm  { color: #94A3B8; }
+
+/* Clean Data Table */
+.bp-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.bp-table thead th {
+  background: var(--accent-light);
+  color: var(--primary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: left;
+  padding: 16px 24px;
+  border-bottom: 1.5px solid var(--border);
+}
+.bp-table tbody td {
+  padding: 15px 24px;
+  font-size: 21px;
+  color: var(--text);
+  border-bottom: 1px solid rgba(30, 43, 250, 0.10);
+}
+.bp-table tbody tr:last-child td { border-bottom: none; }
+.bp-table .m-name { font-weight: 600; }
+.bp-table .spread {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-left: 8px;
+}
+
+/* Horizontal Bar Chart */
+.bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 19px;
+  font-weight: 500;
+}
+.bar-meta .val {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  color: var(--primary);
+}
+.bar-track {
+  height: 30px;
+  background: var(--accent-light);
+  border-radius: 8px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: var(--primary);
+  border-radius: 8px;
+}
+.bar-fill.muted {
+  background: #64748B;
+}
+
+/* Flow Steps */
+.flow-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: nowrap;
+}
+.flow-node {
+  background: #FFFFFF;
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+}
+.flow-node.blue {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--bg);
+}
+.flow-arrow {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* Cover & Closing Atmospheric Decorations */
+.cover-diag {
+  position: absolute;
+  top: 0; right: 0; bottom: 0;
+  width: 38%;
+  background: var(--accent-light);
+  clip-path: polygon(24% 0, 100% 0, 100% 100%, 0% 100%);
+  z-index: 1;
+}
+.cover-dots {
+  position: absolute;
+  top: 76px;
+  right: 96px;
+  display: grid;
+  grid-template-columns: repeat(4, 7px);
+  gap: 14px;
+  z-index: 1;
+}
+.cover-dots span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary);
+  opacity: 0.22;
+}
+
+.closing-circle-1, .closing-circle-2 {
+  position: absolute;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  pointer-events: none;
+  z-index: 1;
+}
+.closing-circle-1 { width: 580px; height: 580px; right: -120px; top: -120px; opacity: 0.45; }
+.closing-circle-2 { width: 390px; height: 390px; right: -25px; top: -25px; opacity: 0.35; }
+
+/* ===========================================
+   REVEAL ANIMATIONS
+   =========================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.45s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.slide.visible .reveal:nth-child(2) { transition-delay: 0.06s; }
+.slide.visible .reveal:nth-child(3) { transition-delay: 0.12s; }
+.slide.visible .reveal:nth-child(4) { transition-delay: 0.18s; }
+
+/* ===========================================
+   PROGRESS BAR, NAV BUTTONS & INLINE EDITOR
+   =========================================== */
+.progress-bar {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  background: var(--primary);
+  z-index: 1001;
+  transition: width 0.25s ease;
+}
+
+.nav-btn {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: rgba(253, 250, 231, 0.94);
+  color: var(--primary);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s, color 0.2s;
+}
+.nav-btn:hover { background: var(--primary); color: var(--bg); }
+.nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+.edit-hotzone {
+  position: fixed;
+  top: 0; left: 0;
+  width: 84px; height: 84px;
+  z-index: 10000;
+  cursor: pointer;
+}
+.edit-toggle {
+  position: fixed;
+  top: 18px; left: 18px;
+  z-index: 10001;
+  background: var(--primary);
+  color: var(--bg);
+  border: none;
+  border-radius: 100px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 9px 18px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-banner {
+  position: fixed;
+  top: 18px; left: 136px;
+  z-index: 10001;
+  background: #111111;
+  color: #FDFAE7;
+  border-radius: 100px;
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  padding: 9px 18px;
+  display: none;
+}
+.edit-banner.active { display: block; }
+[contenteditable="true"] {
+  outline: 2px dashed var(--primary);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+</style>
+</head>
+<body>
+
+<div class="edit-hotzone" id="editHotzone" title="Hover or press E to edit text"></div>
+<button class="edit-toggle" id="editToggle" type="button">Edit (E)</button>
+<div class="edit-banner" id="editBanner">Edit Mode ON — Click any text to edit · Ctrl+S to save HTML · Esc to exit</div>
+
+<div class="deck-viewport">
+  <main class="deck-stage" id="deckStage">
+
+    <!-- ===========================================================
+         SLIDE 1: COVER (Member 1)
+         =========================================================== -->
+    <section class="slide active visible" data-title="Cover">
+      <div class="cover-diag" aria-hidden="true"></div>
+      <div class="cover-dots" aria-hidden="true">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">CSC13114 · Advanced Web Application Development · 23KTPM1</span>
+          <span class="tag-pill">Topic A1 · W3C WebMCP Draft</span>
+        </header>
+
+        <div class="slide-body" style="display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 64px; align-items: center;">
+          <div style="display: flex; flex-direction: column; gap: 26px;">
+            <div class="accent-line reveal"></div>
+            <h1 class="reveal">WebMCP vs.<br><span class="accent">DOM Actuation Agents</span></h1>
+            <p class="lead reveal" style="max-width: 920px;">
+              A measured empirical study of exposing client-side page functions via <code class="inline">document.modelContext</code> against DOM-reading browser agents across 5 live runs.
+            </p>
+            <div class="reveal" style="display: flex; gap: 16px; margin-top: 8px;">
+              <span class="tag-pill">OpenRouter · upstage/solar-mini-4-5</span>
+              <span class="tag-pill">5 Runs × 5 Tasks · Temp = 0</span>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 20px;">
+            <div class="card solid reveal" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <div class="eyebrow" style="color: rgba(253,250,231,0.78);">Prompt Tokens</div>
+                <p style="font-size: 19px; margin-top: 6px;">86,397 → 9,529 tok</p>
+              </div>
+              <div class="metric-val" style="font-size: 62px;">−89.0%</div>
+            </div>
+
+            <div class="card reveal" style="display: flex; justify-content: space-between; align-items: center; background: rgba(253,250,231,0.88);">
+              <div>
+                <div class="eyebrow">Avg Steps / Task</div>
+                <p class="body-sm" style="margin-top: 6px;">4.8 → 1.6 steps</p>
+              </div>
+              <div class="metric-val" style="font-size: 56px;">−66.7%</div>
+            </div>
+
+            <div class="card reveal" style="display: flex; justify-content: space-between; align-items: center; background: rgba(253,250,231,0.88);">
+              <div>
+                <div class="eyebrow">Wall Latency</div>
+                <p class="body-sm" style="margin-top: 6px;">37.8 s → 9.5 s</p>
+              </div>
+              <div class="metric-val" style="font-size: 56px;">−75.0%</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>[Member 1 Name – MSSV] · [Member 2 Name – MSSV] · [Member 3 Name – MSSV]</span>
+          <span>github.com/ITs-GiaHuy/seminar-web-mcp &nbsp;·&nbsp; <span class="counter">01 / 09</span></span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 2: THE RESEARCH QUESTION (Member 1)
+         =========================================================== -->
+    <section class="slide" data-title="The Research Question">
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">01 · Research Question</span>
+          <span class="tag-pill">Member 1 · Context &amp; Motivation</span>
+        </header>
+
+        <div class="slide-body" style="gap: 36px;">
+          <div class="split-highlight reveal">
+            <div class="eyebrow" style="margin-bottom: 14px;">Our One Measured Question</div>
+            <h2 style="font-size: 42px; line-height: 1.25;">
+              On the same 5-task e-commerce app and the same LLM (<code class="inline">upstage/solar-mini-4-5</code>, <code class="inline">temp=0</code>), how much does exposing functions via <code class="inline">document.modelContext</code> cut steps, tokens, API cost (USD), and wall latency (ms) compared to a DOM-reading agent — and what costs does it impose?
+            </h2>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;">
+            <div class="card reveal">
+              <div class="eyebrow" style="margin-bottom: 12px;">The Problem Today</div>
+              <h3 style="margin-bottom: 12px;">The Full-DOM Tax</h3>
+              <p class="body">Browser agents re-send the entire HTML tree on every single click or keystroke, burning tens of thousands of tokens per session.</p>
+            </div>
+
+            <div class="card reveal">
+              <div class="eyebrow" style="margin-bottom: 12px;">Fragility Risk</div>
+              <h3 style="margin-bottom: 12px;">Brittle UI Selectors</h3>
+              <p class="body">A single promo modal overlay, obfuscated CSS class, or layout tweak can intercept clicks and break multi-step workflows.</p>
+            </div>
+
+            <div class="card reveal">
+              <div class="eyebrow" style="margin-bottom: 12px;">The Shift</div>
+              <h3 style="margin-bottom: 12px;">Pages Built for Agents</h3>
+              <p class="body">WebMCP lets apps declare typed client-side tools directly — so agents stop pretending to be humans clicking pixels.</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>WebMCP vs. DOM Actuation Agents · CSC13114</span>
+          <span class="counter">02 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 3: WHAT IS WEBMCP? (Member 1)
+         =========================================================== -->
+    <section class="slide" data-title="What Is WebMCP?">
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">02 · Technology Overview</span>
+          <span class="tag-pill">W3C Web Machine Learning CG Draft</span>
+        </header>
+
+        <div class="slide-body" style="gap: 28px;">
+          <h2 class="reveal">How WebMCP Exposes Page Functions via <code class="inline">document.modelContext</code></h2>
+
+          <div style="display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 40px; align-items: stretch;">
+            <div style="display: flex; flex-direction: column; gap: 20px; justify-content: space-between;">
+              <div class="card reveal">
+                <h3 style="margin-bottom: 14px;">Official Status (Verified Dec 16, 2026)</h3>
+                <ul class="insight-list">
+                  <li>
+                    <span class="num">01</span>
+                    <p class="body"><strong>Chrome Origin Trial</strong> starting <strong>Chrome 149+</strong> (local flag: <code class="inline">#enable-webmcp-testing</code>).</p>
+                  </li>
+                  <li>
+                    <span class="num">02</span>
+                    <p class="body"><strong>Updated API entry point:</strong> <code class="inline">document.modelContext</code> (replacing earlier <code class="inline">navigator.modelContext</code> drafts).</p>
+                  </li>
+                  <li>
+                    <span class="num">03</span>
+                    <p class="body"><strong>Browser gap:</strong> Firefox and Safari do not ship native support yet — requires a polyfill or DOM fallback.</p>
+                  </li>
+                </ul>
+              </div>
+
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+                <div class="card compact reveal">
+                  <div class="eyebrow" style="margin-bottom: 6px;">readOnlyHint: true</div>
+                  <p class="body-sm">Signals safe lookup tools with zero state mutations.</p>
+                </div>
+                <div class="card compact reveal">
+                  <div class="eyebrow" style="margin-bottom: 6px;">consequentialHint: true</div>
+                  <p class="body-sm">Triggers human confirmation before checkout or purchases.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="code-card reveal"><span class="cm">// src/app/webmcp-page.js</span>
+<span class="kw">document.modelContext</span>.<span class="fn">registerTool</span>({
+  name: <span class="str">"searchProducts"</span>,
+  description: <span class="str">"Search catalog by keyword &amp; max price"</span>,
+  inputSchema: {
+    type: <span class="str">"object"</span>,
+    properties: {
+      query:    { type: <span class="str">"string"</span> },
+      maxPrice: { type: <span class="str">"number"</span> }
+    },
+    required: [<span class="str">"query"</span>]
+  },
+  annotations: { readOnlyHint: <span class="kw">true</span> },
+  execute: <span class="kw">async</span> ({ query, maxPrice }) =&gt;
+    store.<span class="fn">searchProducts</span>(query, maxPrice)
+});</div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Sources: github.com/webmachinelearning/webmcp · developer.chrome.com/docs/ai/webmcp</span>
+          <span class="counter">03 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 4: CONTROLLED EXPERIMENTAL SETUP (Member 1)
+         =========================================================== -->
+    <section class="slide" data-title="Controlled Setup">
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">03 · Methodology &amp; Baseline Fairness</span>
+          <span class="tag-pill">5 Runs × 5 Tasks = 25 Executions / Agent</span>
+        </header>
+
+        <div class="slide-body" style="gap: 26px;">
+          <h2 class="reveal">Controlled Experiment: Only One Variable Changed</h2>
+
+          <div style="display: grid; grid-template-columns: 1.05fr 0.95fr 0.95fr; gap: 24px;">
+            <div class="card reveal">
+              <div class="eyebrow" style="margin-bottom: 12px;">Held Strictly Fixed</div>
+              <h3 style="margin-bottom: 14px;">Identical Ground Truth</h3>
+              <ul class="insight-list" style="gap: 14px;">
+                <li><span class="num">1</span><p class="body-sm">Same 10-item store, coupon rules, and task validators (<code class="inline">catalog.js</code>).</p></li>
+                <li><span class="num">2</span><p class="body-sm">Same LLM: OpenRouter <code class="inline">upstage/solar-mini-4-5</code> at <code class="inline">temp = 0</code>.</p></li>
+                <li><span class="num">3</span><p class="body-sm">Exact API-reported <code class="inline">usage</code> tokens &amp; USD cost.</p></li>
+                <li><span class="num">4</span><p class="body-sm">Zero hardcoded fallbacks and zero artificial failure injection.</p></li>
+              </ul>
+            </div>
+
+            <div class="card reveal" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div class="eyebrow" style="color: var(--text-muted); margin-bottom: 12px;">Baseline</div>
+                <h3 style="margin-bottom: 14px;">DOM-Reading Agent</h3>
+                <p class="body-sm" style="margin-bottom: 14px;">Receives the full serialized HTML DOM (<strong>~10.1–10.5 KB</strong>) at every turn.</p>
+                <p class="body-sm">Outputs 1 UI action (<code class="inline">type</code>, <code class="inline">select</code>, <code class="inline">click</code>) per turn against CSS IDs (budget: 12 turns).</p>
+              </div>
+              <div style="padding-top: 16px; border-top: 1px solid var(--border); font-family: 'JetBrains Mono', monospace; font-size: 16px; color: var(--text-muted);">src/agents/dom-agent.js</div>
+            </div>
+
+            <div class="card solid reveal" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <div class="eyebrow" style="color: rgba(253,250,231,0.8); margin-bottom: 12px;">Change</div>
+                <h3 style="margin-bottom: 14px;">WebMCP Agent</h3>
+                <p style="font-size: 19px; line-height: 1.5; margin-bottom: 14px;">Discovers 6 typed JSON schemas (<strong>~2.9 KB</strong>) via <code class="inline">getTools()</code>.</p>
+                <p style="font-size: 19px; line-height: 1.5;">Dispatches single or batched calls via <code class="inline">executeTool()</code> (budget: 6 turns).</p>
+              </div>
+              <div style="padding-top: 16px; border-top: 1px solid rgba(253,250,231,0.22); font-family: 'JetBrains Mono', monospace; font-size: 16px; color: rgba(253,250,231,0.85);">src/agents/webmcp-agent.js</div>
+            </div>
+          </div>
+
+          <div class="card compact reveal" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="eyebrow">4 Realistic DOM Variants Across 5 Runs</span>
+            <div style="display: flex; gap: 12px;">
+              <span class="tag-pill">Run 1: standard</span>
+              <span class="tag-pill" style="background: var(--primary); color: var(--bg);">Run 2: banner overlay</span>
+              <span class="tag-pill">Run 3: standard</span>
+              <span class="tag-pill">Run 4: obfuscated CSS</span>
+              <span class="tag-pill">Run 5: redesigned DOM</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Tasks: Search · Filter &amp; Sort · Cart &amp; Coupon · Shipping Form · Full Checkout</span>
+          <span class="counter">04 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 5: LIVE MEASUREMENT & DEMO (Member 2)
+         =========================================================== -->
+    <section class="slide" data-title="Live Measurement & Demo">
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">04 · Live Demonstration</span>
+          <span class="tag-pill">Member 2 · Architecture &amp; Reproducibility</span>
+        </header>
+
+        <div class="slide-body" style="gap: 26px;">
+          <h2 class="reveal">Why Multi-Turn DOM Loops Collapse Under WebMCP</h2>
+
+          <div class="card reveal" style="display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3>Baseline: DOM Actuation Loop</h3>
+              <span class="tag-pill" style="color: var(--text-muted); background: rgba(17,17,17,0.07);">Median: 4.8 steps/task · 86,397 prompt tokens</span>
+            </div>
+            <div class="flow-strip">
+              <div class="flow-node">HTML (10.1 KB)</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">LLM Turn 1</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">type #search</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">HTML (10.1 KB)</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">LLM Turn 2</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">type #price</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">Turn 3: click</div>
+            </div>
+            <p class="body-sm">Every single form field and button click requires re-sending the full HTML document over the network.</p>
+          </div>
+
+          <div class="card reveal" style="background: var(--accent-light); display: flex; flex-direction: column; gap: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3>Change: WebMCP Tool-Calling Loop</h3>
+              <span class="tag-pill" style="background: var(--primary); color: var(--bg);">Median: 1.6 steps/task · 9,529 prompt tokens</span>
+            </div>
+            <div class="flow-strip">
+              <div class="flow-node">6 JSON Tool Schemas (2.9 KB)</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node blue">LLM Turn 1</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node">executeTool("searchProducts", {query, maxPrice})</div>
+              <span class="flow-arrow">→</span>
+              <div class="flow-node blue">Done ✓</div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
+            <div class="card compact reveal">
+              <div class="eyebrow" style="margin-bottom: 8px;">Offline Replay (&lt;1s, Zero API Key)</div>
+              <h3 style="font-family: 'JetBrains Mono', monospace; font-size: 22px; margin-bottom: 6px;">npm run measure</h3>
+              <p class="body-sm">Reads <code class="inline">results/run_1..5.json</code> and recomputes every median &amp; spread from raw logs.</p>
+            </div>
+            <div class="card compact reveal">
+              <div class="eyebrow" style="margin-bottom: 8px;">Live Streaming &amp; Visual UI</div>
+              <h3 style="font-family: 'JetBrains Mono', monospace; font-size: 22px; margin-bottom: 6px;">npm run measure:task -- --task=1</h3>
+              <p class="body-sm">Streams live OpenRouter tokens turn-by-turn · Interactive side-by-side UI in <code class="inline">demo/index.html</code>.</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Every reported metric can be re-verified offline with one command</span>
+          <span class="counter">05 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 6: HEADLINE RESULTS (MEDIAN & SPREAD) (Member 2)
+         =========================================================== -->
+    <section class="slide" data-title="Headline Results">
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">05 · Quantitative Results</span>
+          <span class="tag-pill">Median &amp; [Min – Max] Across 5 Live Runs</span>
+        </header>
+
+        <div class="slide-body" style="gap: 26px;">
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px;">
+            <div class="card compact reveal">
+              <div class="metric-val">−66.7%</div>
+              <div class="metric-lbl">Avg Steps / Task</div>
+              <div class="metric-sub">4.8 → 1.6 steps</div>
+            </div>
+            <div class="card compact solid reveal">
+              <div class="metric-val">−89.0%</div>
+              <div class="metric-lbl">Prompt Tokens</div>
+              <div class="metric-sub" style="color: rgba(253,250,231,0.82);">86,397 → 9,529 tok</div>
+            </div>
+            <div class="card compact reveal">
+              <div class="metric-val">−75.0%</div>
+              <div class="metric-lbl">Wall Latency</div>
+              <div class="metric-sub">37.8 s → 9.5 s</div>
+            </div>
+            <div class="card compact reveal">
+              <div class="metric-val">−88.4%</div>
+              <div class="metric-lbl">API Cost (USD)</div>
+              <div class="metric-sub">$0.0019 → $0.0002</div>
+            </div>
+          </div>
+
+          <table class="bp-table reveal">
+            <thead>
+              <tr>
+                <th style="width: 26%;">Metric (5 Tasks / Run)</th>
+                <th style="width: 30%;">Baseline (DOM Agent)</th>
+                <th style="width: 28%;">Change (WebMCP)</th>
+                <th style="width: 16%;">Delta</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="m-name">Avg Steps / Task</td>
+                <td><strong>4.8</strong> steps <span class="spread">[4.6 – 7.0]</span></td>
+                <td><strong>1.6</strong> steps <span class="spread">[1.6 – 1.8]</span></td>
+                <td><span class="pos">−66.7%</span></td>
+              </tr>
+              <tr>
+                <td class="m-name">Prompt Tokens</td>
+                <td><strong>86,397</strong> tok <span class="spread">[82,463 – 128,917]</span></td>
+                <td><strong>9,529</strong> tok <span class="spread">[9,529 – 10,752]</span></td>
+                <td><span class="pos">−89.0%</span></td>
+              </tr>
+              <tr>
+                <td class="m-name">Total Tokens</td>
+                <td><strong>86,879</strong> tok <span class="spread">[82,930 – 129,596]</span></td>
+                <td><strong>9,774</strong> tok <span class="spread">[9,774 – 11,026]</span></td>
+                <td><span class="pos">−88.7%</span></td>
+              </tr>
+              <tr>
+                <td class="m-name">API Cost (USD)</td>
+                <td><strong>$0.0019</strong> <span class="spread">[$0.0011 – $0.0023]</span></td>
+                <td><strong>$0.0002</strong> <span class="spread">[$0.0002 – $0.0003]</span></td>
+                <td><span class="pos">−88.4%</span></td>
+              </tr>
+              <tr>
+                <td class="m-name">Wall Duration</td>
+                <td><strong>37,840</strong> ms <span class="spread">[31,857 – 53,829]</span></td>
+                <td><strong>9,471</strong> ms <span class="spread">[7,783 – 15,253]</span></td>
+                <td><span class="pos">−75.0%</span></td>
+              </tr>
+              <tr>
+                <td class="m-name">Task Success Rate</td>
+                <td><strong>100%</strong> <span class="spread">[80% – 100%]</span></td>
+                <td><strong>100%</strong> <span class="spread">[100% – 100%]</span></td>
+                <td><span class="pos">+20 pts (Run 2)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Source: results/summary.json · Recomputed from results/run_1.json – run_5.json</span>
+          <span class="counter">06 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 7: RESILIENCE UNDER DOM CHANGES (RUN 2) (Member 2)
+         =========================================================== -->
+    <section class="slide" data-title="Resilience Under DOM Changes">
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">06 · Resilience Analysis</span>
+          <span class="tag-pill">Run 2 Case Study · Banner Modal Overlay</span>
+        </header>
+
+        <div class="slide-body" style="gap: 28px;">
+          <h2 class="reveal">What Happened When a Promo Banner Appeared (Run 2)</h2>
+
+          <div style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: stretch;">
+            <div class="card reveal" style="display: flex; flex-direction: column; justify-content: space-between; gap: 22px;">
+              <div>
+                <div class="eyebrow" style="margin-bottom: 6px;">Total Tokens Consumed (5 Tasks)</div>
+                <h3>Standard DOM vs. Banner Overlay</h3>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="bar-row">
+                  <div class="bar-meta"><span>Run 1 · DOM Agent (Standard)</span><span class="val" style="color: var(--text-muted);">86,879 tok</span></div>
+                  <div class="bar-track"><div class="bar-fill muted" style="width: 67%;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>Run 2 · DOM Agent (Banner Overlay)</span><span class="val neg">129,596 tok (+49%)</span></div>
+                  <div class="bar-track"><div class="bar-fill muted" style="width: 100%; background: #DC2626;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>Run 1 · WebMCP Agent (Standard)</span><span class="val">9,774 tok</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 8%;"></div></div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta"><span>Run 2 · WebMCP Agent (Banner Overlay)</span><span class="val">9,774 tok (0% change)</span></div>
+                  <div class="bar-track"><div class="bar-fill" style="width: 8%;"></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 20px; justify-content: space-between;">
+              <div class="card reveal">
+                <div class="eyebrow" style="color: var(--negative); margin-bottom: 8px;">DOM Agent · Natural Failure</div>
+                <h3 style="margin-bottom: 10px;">7.0 Steps/Task · 53.8 s · 80% Success</h3>
+                <p class="body-sm">Modal overlay intercepted clicks and forced extra recovery turns. On <code class="inline">task-5-checkout</code>, the DOM agent hit the 12-step limit and failed to complete checkout.</p>
+              </div>
+
+              <div class="card solid reveal">
+                <div class="eyebrow" style="color: rgba(253,250,231,0.8); margin-bottom: 8px;">WebMCP · Zero Regression</div>
+                <h3 style="margin-bottom: 10px;">1.6 Steps/Task · 9.8k Tok · 100% Success</h3>
+                <p style="font-size: 19px; line-height: 1.5;">Because tools execute directly in JS context, modal overlays, obfuscated classes, and DOM redesigns had zero effect on WebMCP.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card compact reveal" style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="eyebrow">Run 1 Per-Task Turns (WebMCP vs. DOM)</span>
+            <div style="display: flex; gap: 24px; font-family: 'JetBrains Mono', monospace; font-size: 18px; color: var(--text);">
+              <span><strong>Search:</strong> 1 vs 3</span>
+              <span><strong>Filter:</strong> 1 vs 3</span>
+              <span><strong>Cart+Coupon:</strong> 2 vs 4</span>
+              <span><strong>Shipping:</strong> 1 vs 6</span>
+              <span><strong>Checkout:</strong> 3 vs 8</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Raw evidence: results/run_2.json (no artificial failure injection)</span>
+          <span class="counter">07 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 8: COSTS, SECURITY & WHEN NOT TO USE (Member 3)
+         =========================================================== -->
+    <section class="slide" data-title="Costs & When Not to Use">
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">07 · Trade-Offs &amp; Risks</span>
+          <span class="tag-pill">Member 3 · Costs &amp; Case Against</span>
+        </header>
+
+        <div class="slide-body" style="gap: 28px;">
+          <h2 class="reveal">Real Costs of WebMCP — and When NOT to Use It</h2>
+
+          <div style="display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 36px; align-items: stretch;">
+            <div class="card reveal">
+              <div class="eyebrow" style="margin-bottom: 18px;">Three Engineering &amp; Operational Costs</div>
+              <ul class="insight-list" style="gap: 26px;">
+                <li>
+                  <span class="num">01</span>
+                  <h3 style="font-size: 23px; margin-bottom: 6px;">Schema &amp; Handler Maintenance</h3>
+                  <p class="body-sm">Teams must design, version, and validate JSON Schemas alongside UI components (~140 LOC for 6 tools in our storefront).</p>
+                </li>
+                <li>
+                  <span class="num">02</span>
+                  <h3 style="font-size: 23px; margin-bottom: 6px;">Limited Browser Coverage</h3>
+                  <p class="body-sm">Chrome 149+ Origin Trial only today; Firefox and Safari lack native <code class="inline">document.modelContext</code>, requiring fallbacks.</p>
+                </li>
+                <li>
+                  <span class="num">03</span>
+                  <h3 style="font-size: 23px; margin-bottom: 6px;">Expanded Security Surface</h3>
+                  <p class="body-sm">Tools inherit the user's logged-in session. Indirect prompt injection requires <code class="inline">consequentialHint: true</code> confirmation + backend auth.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 18px; justify-content: space-between;">
+              <div class="split-highlight reveal" style="padding: 20px 28px;">
+                <div class="eyebrow">When NOT to Use WebMCP</div>
+                <p class="body-sm" style="margin-top: 6px;">Avoid adding tool schemas when the maintenance or trust cost outweighs token savings:</p>
+              </div>
+
+              <div class="card compact reveal">
+                <h3 style="font-size: 22px; margin-bottom: 6px;">1. Static &amp; Read-Only Content Sites</h3>
+                <p class="body-sm">Blogs, docs, and news portals already work well via standard HTML/accessibility trees at zero engineering cost.</p>
+              </div>
+
+              <div class="card compact reveal">
+                <h3 style="font-size: 22px; margin-bottom: 6px;">2. Untrusted Third-Party Iframes</h3>
+                <p class="body-sm">Exposing mutating tools across cross-origin embeds introduces privilege-escalation risk.</p>
+              </div>
+
+              <div class="card compact reveal">
+                <h3 style="font-size: 22px; margin-bottom: 6px;">3. Visual QA &amp; UX Layout Testing</h3>
+                <p class="body-sm">Verifying CSS, layout, or rendered pixels inherently requires inspecting the DOM, not invoking JS functions.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>Security &amp; browser compatibility verified against W3C draft &amp; ChromeStatus</span>
+          <span class="counter">08 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ===========================================================
+         SLIDE 9: LIMITS & FINAL RECOMMENDATION (Member 3)
+         =========================================================== -->
+    <section class="slide" data-title="Limits & Recommendation">
+      <div class="closing-circle-1" aria-hidden="true"></div>
+      <div class="closing-circle-2" aria-hidden="true"></div>
+
+      <div class="slide-inner">
+        <header class="slide-header">
+          <span class="eyebrow">08 · Conclusion</span>
+          <span class="tag-pill">Member 3 · Limits &amp; Verdict</span>
+        </header>
+
+        <div class="slide-body" style="gap: 30px;">
+          <div style="display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 36px; align-items: stretch;">
+            <div class="card reveal" style="display: flex; flex-direction: column; justify-content: space-between; gap: 18px;">
+              <div>
+                <div class="eyebrow" style="margin-bottom: 8px;">Limits of This Measurement</div>
+                <h3>What Could Change the Result</h3>
+              </div>
+              <ul class="insight-list" style="gap: 18px;">
+                <li>
+                  <span class="num">1</span>
+                  <p class="body-sm"><strong>Polyfill vs. Native Chrome:</strong> Node.js JS polyfill does not measure native Blink IPC or permission-prompt UX latency.</p>
+                </li>
+                <li>
+                  <span class="num">2</span>
+                  <p class="body-sm"><strong>DOM Scale (~10 KB):</strong> Enterprise 100 KB+ pages widen the token gap further; aggressive DOM pruning could narrow it.</p>
+                </li>
+                <li>
+                  <span class="num">3</span>
+                  <p class="body-sm"><strong>Single Model:</strong> Evaluated on <code class="inline">upstage/solar-mini-4-5</code>; frontier models may batch calls into fewer turns.</p>
+                </li>
+              </ul>
+            </div>
+
+            <div class="card solid reveal" style="display: flex; flex-direction: column; justify-content: space-between; padding: 40px 44px;">
+              <div>
+                <div class="eyebrow" style="color: rgba(253,250,231,0.8); margin-bottom: 14px;">Final Recommendation</div>
+                <h2 style="color: var(--bg); font-size: 46px; line-height: 1.15; margin-bottom: 20px;">
+                  Adopt WebMCP for Transactional Web Apps — Keep a DOM Fallback
+                </h2>
+                <p style="font-size: 23px; line-height: 1.55;">
+                  For e-commerce, SaaS dashboards, and booking flows, exposing typed tools cuts tokens by <strong>~9× (−89%)</strong>, cuts wall time by <strong>4× (−75%)</strong>, and eliminates UI-change breakages.
+                </p>
+              </div>
+              <p style="font-size: 19px; padding-top: 20px; border-top: 1px solid rgba(253,250,231,0.22);">
+                Guard mutating tools with <code class="inline">consequentialHint: true</code> + server-side auth, and retain DOM fallback until Firefox &amp; Safari ship native support.
+              </p>
+            </div>
+          </div>
+
+          <div class="card compact reveal" style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <div class="eyebrow" style="margin-bottom: 4px;">Re-Run Our Study Offline in &lt;1 Second</div>
+              <p class="body-sm" style="font-family: 'JetBrains Mono', monospace; color: var(--text);">git clone https://github.com/ITs-GiaHuy/seminar-web-mcp.git &amp;&amp; npm run measure</p>
+            </div>
+            <span class="tag-pill" style="background: var(--primary); color: var(--bg); padding: 12px 28px; font-size: 18px;">Thank You · Q&amp;A</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>[Member 1 Name – MSSV] · [Member 2 Name – MSSV] · [Member 3 Name – MSSV]</span>
+          <span class="counter">09 / 09</span>
+        </footer>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Persistent Bottom Cobalt Progress Bar -->
+<div class="progress-bar" id="progressBar" style="width: 11.11%;"></div>
+
+<!-- Minimal Circular Navigation Controls (Outside 1920x1080 Stage) -->
+<nav class="deck-controls" aria-label="Slide Navigation">
+  <button class="nav-btn" id="prevBtn" type="button" aria-label="Previous slide">←</button>
+  <button class="nav-btn" id="nextBtn" type="button" aria-label="Next slide">→</button>
+</nav>
+
+<script>
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Fixed 1920x1080 stage scaling + keyboard,
+   wheel, touch navigation + progress bar sync.
+   =========================================== */
+class SlidePresentation {
+  constructor() {
+    this.slides = Array.from(document.querySelectorAll('.slide'));
+    this.stage = document.getElementById('deckStage');
+    this.progressBar = document.getElementById('progressBar');
+    this.prevBtn = document.getElementById('prevBtn');
+    this.nextBtn = document.getElementById('nextBtn');
+    this.currentSlide = 0;
+    this.wheelLock = false;
+
+    this.setupStageScale();
+    this.setupKeyboardNav();
+    this.setupButtons();
+    this.setupWheelNav();
+    this.setupTouchNav();
+
+    const hashNum = parseInt(window.location.hash.replace('#', ''), 10);
+    const startIdx = !isNaN(hashNum) && hashNum >= 1 && hashNum <= this.slides.length ? hashNum - 1 : 0;
+    this.showSlide(startIdx);
+  }
+
+  setupStageScale() {
+    const scale = () => {
+      const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      const x = (window.innerWidth - 1920 * factor) / 2;
+      const y = (window.innerHeight - 1080 * factor) / 2;
+      this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+    };
+    scale();
+    window.addEventListener('resize', scale);
+  }
+
+  setupKeyboardNav() {
+    document.addEventListener('keydown', (e) => {
+      if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') return;
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+        e.preventDefault(); this.next();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault(); this.prev();
+      } else if (e.key === 'Home') {
+        e.preventDefault(); this.showSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault(); this.showSlide(this.slides.length - 1);
+      }
+    });
+  }
+
+  setupButtons() {
+    this.prevBtn.addEventListener('click', () => this.prev());
+    this.nextBtn.addEventListener('click', () => this.next());
+  }
+
+  setupWheelNav() {
+    window.addEventListener('wheel', (e) => {
+      if (this.wheelLock || Math.abs(e.deltaY) < 25) return;
+      this.wheelLock = true;
+      if (e.deltaY > 0) this.next(); else this.prev();
+      setTimeout(() => { this.wheelLock = false; }, 350);
+    }, { passive: true });
+  }
+
+  setupTouchNav() {
+    let startX = 0;
+    window.addEventListener('touchstart', (e) => { startX = e.touches[0].clientX; }, { passive: true });
+    window.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].clientX - startX;
+      if (Math.abs(dx) > 50) { if (dx < 0) this.next(); else this.prev(); }
+    }, { passive: true });
+  }
+
+  next() { this.showSlide(this.currentSlide + 1); }
+  prev() { this.showSlide(this.currentSlide - 1); }
+
+  showSlide(index) {
+    this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+    this.slides.forEach((slide, i) => {
+      const active = i === this.currentSlide;
+      slide.classList.toggle('active', active);
+      slide.classList.toggle('visible', active);
+    });
+    const pct = ((this.currentSlide + 1) / this.slides.length) * 100;
+    this.progressBar.style.width = `${pct}%`;
+    this.prevBtn.disabled = this.currentSlide === 0;
+    this.nextBtn.disabled = this.currentSlide === this.slides.length - 1;
+    history.replaceState(null, '', `#${this.currentSlide + 1}`);
+  }
+}
+
+/* ===========================================
+   INLINE TEXT EDITOR (POST-DRAFT AFFORDANCE)
+   =========================================== */
+class InlineDeckEditor {
+  constructor() {
+    this.isActive = false;
+    this.storageKey = 'webmcp-slides-blue-professional-v1';
+    this.hotzone = document.getElementById('editHotzone');
+    this.toggleBtn = document.getElementById('editToggle');
+    this.banner = document.getElementById('editBanner');
+    this.editableSelectors = 'h1, h2, h3, p, td, .metric-val, .metric-lbl, .metric-sub, .eyebrow, .tag-pill, .slide-footer span';
+    this.hideTimeout = null;
+
+    this.restoreEdits();
+    this.bindEvents();
+  }
+
+  getEditableNodes() {
+    return Array.from(document.querySelectorAll(`.deck-stage ${this.editableSelectors}`));
+  }
+
+  bindEvents() {
+    this.toggleBtn.addEventListener('click', () => this.toggleEditMode());
+    this.hotzone.addEventListener('click', () => this.toggleEditMode());
+
+    this.hotzone.addEventListener('mouseenter', () => {
+      clearTimeout(this.hideTimeout);
+      this.toggleBtn.classList.add('show');
+    });
+    this.hotzone.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => { if (!this.isActive) this.toggleBtn.classList.remove('show'); }, 400);
+    });
+    this.toggleBtn.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+    this.toggleBtn.addEventListener('mouseleave', () => {
+      this.hideTimeout = setTimeout(() => { if (!this.isActive) this.toggleBtn.classList.remove('show'); }, 400);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if ((e.key === 'e' || e.key === 'E') && e.target.getAttribute?.('contenteditable') !== 'true') {
+        e.preventDefault(); this.toggleEditMode();
+      } else if (e.key === 'Escape' && this.isActive) {
+        this.toggleEditMode(false);
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && this.isActive) {
+        e.preventDefault(); this.downloadHtml();
+      }
+    });
+  }
+
+  toggleEditMode(forceState) {
+    this.isActive = typeof forceState === 'boolean' ? forceState : !this.isActive;
+    this.toggleBtn.classList.toggle('active', this.isActive);
+    this.toggleBtn.textContent = this.isActive ? 'Done (E)' : 'Edit (E)';
+    this.banner.classList.toggle('active', this.isActive);
+
+    this.getEditableNodes().forEach((el, idx) => {
+      if (this.isActive) {
+        el.setAttribute('contenteditable', 'true');
+        el.oninput = () => this.saveEdits();
+      } else {
+        el.removeAttribute('contenteditable');
+      }
+    });
+  }
+
+  saveEdits() {
+    const data = {};
+    this.getEditableNodes().forEach((el, idx) => { data[idx] = el.innerHTML; });
+    try { localStorage.setItem(this.storageKey, JSON.stringify(data)); } catch {}
+  }
+
+  restoreEdits() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(this.storageKey) || 'null');
+      if (!saved) return;
+      this.getEditableNodes().forEach((el, idx) => {
+        if (typeof saved[idx] === 'string') el.innerHTML = saved[idx];
+      });
+    } catch {}
+  }
+
+  downloadHtml() {
+    this.toggleEditMode(false);
+    const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'slides.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+}
+
+new SlidePresentation();
+new InlineDeckEditor();
+</script>
+</body>
+</html>
