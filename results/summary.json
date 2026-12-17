@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "generatedAt": "2026-12-16T07:54:48.125Z",
+    "generatedAt": "2026-12-17T01:01:59.868Z",
     "runsCount": 5,
     "tasksCount": 5,
     "platform": "linux",
@@ -14,11 +14,11 @@
   "metrics": {
     "steps": {
       "baseline": {
-        "min": 4.6,
+        "min": 4.8,
         "max": 7,
-        "median": 4.8,
-        "iqr": 1.2,
-        "std": 0.9
+        "median": 5.2,
+        "iqr": 1.5,
+        "std": 0.82
       },
       "change": {
         "min": 1.6,
@@ -30,11 +30,11 @@
     },
     "promptTokens": {
       "baseline": {
-        "min": 82463,
+        "min": 86397,
         "max": 128917,
-        "median": 86397,
-        "iqr": 23332.5,
-        "std": 17449.53
+        "median": 94454,
+        "iqr": 29201,
+        "std": 15726.9
       },
       "change": {
         "min": 9529,
@@ -46,11 +46,11 @@
     },
     "outputTokens": {
       "baseline": {
-        "min": 467,
+        "min": 482,
         "max": 679,
-        "median": 482,
-        "iqr": 106.5,
-        "std": 80.42
+        "median": 512,
+        "iqr": 118.5,
+        "std": 73.55
       },
       "change": {
         "min": 245,
@@ -62,11 +62,11 @@
     },
     "totalTokens": {
       "baseline": {
-        "min": 82930,
+        "min": 86879,
         "max": 129596,
-        "median": 86879,
-        "iqr": 23439,
-        "std": 17529.94
+        "median": 94966,
+        "iqr": 29319.5,
+        "std": 15799.24
       },
       "change": {
         "min": 9774,
@@ -78,34 +78,34 @@
     },
     "costUsd": {
       "baseline": {
-        "min": 0.001095,
-        "max": 0.002304,
-        "median": 0.001936,
-        "iqr": 0.000784,
-        "std": 0.000408
+        "min": 0.001457,
+        "max": 0.002166,
+        "median": 0.001793,
+        "iqr": 0.000501,
+        "std": 0.000246
       },
       "change": {
-        "min": 0.000198,
-        "max": 0.000288,
-        "median": 0.000225,
-        "iqr": 0.000079,
-        "std": 0.000036
+        "min": 0.00017,
+        "max": 0.000328,
+        "median": 0.000198,
+        "iqr": 0.000096,
+        "std": 0.000059
       }
     },
     "durationMs": {
       "baseline": {
-        "min": 31857,
-        "max": 53829,
-        "median": 37840,
-        "iqr": 15851,
-        "std": 7904.61
+        "min": 26416,
+        "max": 40882,
+        "median": 30852,
+        "iqr": 10103,
+        "std": 5053.05
       },
       "change": {
-        "min": 7783,
-        "max": 15253,
-        "median": 9471,
-        "iqr": 4531,
-        "std": 2672.16
+        "min": 7566,
+        "max": 12984,
+        "median": 7759,
+        "iqr": 2929.5,
+        "std": 2094.25
       }
     },
     "successRate": {
@@ -113,8 +113,8 @@
         "min": 80,
         "max": 100,
         "median": 100,
-        "iqr": 10,
-        "std": 8
+        "iqr": 20,
+        "std": 9.8
       },
       "change": {
         "min": 100,

@@ -2,13 +2,13 @@
 
 **Course**: CSC13114 · Advanced Web Application Development (23KTPM1)  
 **Topic**: A1 — WebMCP: A page exposes its functions to in-browser agents (W3C community draft, in trial in Chrome)  
-**Team**: [Member 1 Name – MSSV], [Member 2 Name – MSSV], [Member 3 Name – MSSV]  
+**Team**: Ho Van Khai (23127059) · Ngo Tran Quang Dat (23127341) · Nguyen Gia Huy (23127378)  
 
 ---
 
 ## 1. Recorded Talk Video Link
 
-- **Video URL**: `[TODO: Paste unlisted YouTube or public Google Drive link here]`
+- **Video URL**: https://youtu.be/nC_SriabVBQ
 - **Target Duration**: **07:30** (strictly within the 8-minute recorded limit / 10-minute live limit)
 - **Language**: Spoken in Vietnamese · Slides in English (`slides.pdf`)
 
@@ -35,7 +35,7 @@
 - **Subtitle**: A Measured Study of Exposing Client-Side Page Functions via `document.modelContext`
 - **Metadata**:
   - CSC13114 · Advanced Web Application Development (23KTPM1) · Topic A1
-  - Team: `[Member 1 Name – MSSV]` · `[Member 2 Name – MSSV]` · `[Member 3 Name – MSSV]`
+  - Team: Ho Van Khai (23127059) · Ngo Tran Quang Dat (23127341) · Nguyen Gia Huy (23127378)
   - Repo: `github.com/ITs-GiaHuy/seminar-web-mcp`
 
 ---

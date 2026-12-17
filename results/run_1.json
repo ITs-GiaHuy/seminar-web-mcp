@@ -1,20 +1,20 @@
 {
   "runIndex": 1,
-  "timestamp": "2026-12-16T07:54:48.125Z",
+  "timestamp": "2026-12-17T00:59:21.846Z",
   "environmentVariant": "standard",
   "llmProvider": "OpenRouter API",
   "model": "upstage/solar-mini-4-5",
   "temperature": 0,
   "baseline_dom": {
-    "totalSteps": 24,
-    "avgStepsPerTask": 4.8,
-    "totalPromptTokens": 86397,
-    "totalOutputTokens": 482,
-    "totalTokens": 86879,
-    "totalCostUsd": 0.00160604,
-    "totalDurationMs": 31857,
-    "successCount": 5,
-    "successRate": 100,
+    "totalSteps": 28,
+    "avgStepsPerTask": 5.6,
+    "totalPromptTokens": 102519,
+    "totalOutputTokens": 522,
+    "totalTokens": 103041,
+    "totalCostUsd": 0.00174888,
+    "totalDurationMs": 34528,
+    "successCount": 4,
+    "successRate": 80,
     "tasks": [
       {
         "taskId": "task-1-search",
@@ -26,8 +26,8 @@
         "promptTokens": 10380,
         "outputTokens": 57,
         "totalTokens": 10437,
-        "costUsd": 0.00031824,
-        "durationMs": 6289,
+        "costUsd": 0.00022838,
+        "durationMs": 4506,
         "log": [
           {
             "step": 1,
@@ -36,8 +36,8 @@
             "outputTokens": 21,
             "totalTokens": 3408,
             "tokenSource": "api_usage",
-            "costUsd": 0.00010413,
-            "durationMs": 2363,
+            "costUsd": 0.00001427,
+            "durationMs": 1853,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#search-input\", \"value\": \"jacket\"}",
             "action": {
               "action": "type",
@@ -58,7 +58,7 @@
             "totalTokens": 3481,
             "tokenSource": "api_usage",
             "costUsd": 0.00010641,
-            "durationMs": 2432,
+            "durationMs": 1410,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#max-price-input\", \"value\": \"80\"}",
             "action": {
               "action": "type",
@@ -79,7 +79,7 @@
             "totalTokens": 3548,
             "tokenSource": "api_usage",
             "costUsd": 0.0001077,
-            "durationMs": 1475,
+            "durationMs": 1227,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-search\"}",
             "action": {
               "action": "click",
@@ -103,7 +103,7 @@
         "outputTokens": 58,
         "totalTokens": 10417,
         "costUsd": 0.00022787,
-        "durationMs": 3335,
+        "durationMs": 3378,
         "log": [
           {
             "step": 1,
@@ -113,7 +113,7 @@
             "totalTokens": 3405,
             "tokenSource": "api_usage",
             "costUsd": 0.00001409,
-            "durationMs": 1124,
+            "durationMs": 1123,
             "rawResponse": "{\"action\": \"select\", \"selector\": \"#category-select\", \"value\": \"electronics\"}",
             "action": {
               "action": "select",
@@ -134,7 +134,7 @@
             "totalTokens": 3473,
             "tokenSource": "api_usage",
             "costUsd": 0.00010608,
-            "durationMs": 1098,
+            "durationMs": 1124,
             "rawResponse": "{\"action\": \"select\", \"selector\": \"#sort-select\", \"value\": \"rating_desc\"}",
             "action": {
               "action": "select",
@@ -155,7 +155,7 @@
             "totalTokens": 3539,
             "tokenSource": "api_usage",
             "costUsd": 0.0001077,
-            "durationMs": 1064,
+            "durationMs": 1122,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-apply-filters\"}",
             "action": {
               "action": "click",
@@ -179,7 +179,7 @@
         "outputTokens": 96,
         "totalTokens": 18043,
         "costUsd": 0.00046007,
-        "durationMs": 5497,
+        "durationMs": 5224,
         "log": [
           {
             "step": 1,
@@ -189,7 +189,7 @@
             "totalTokens": 3424,
             "tokenSource": "api_usage",
             "costUsd": 0.00001466,
-            "durationMs": 1246,
+            "durationMs": 920,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-add-PROD-101\"}",
             "action": {
               "action": "click",
@@ -208,7 +208,7 @@
             "totalTokens": 3556,
             "tokenSource": "api_usage",
             "costUsd": 0.00010848,
-            "durationMs": 1103,
+            "durationMs": 1227,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-add-PROD-101\"}",
             "action": {
               "action": "click",
@@ -227,7 +227,7 @@
             "totalTokens": 3622,
             "tokenSource": "api_usage",
             "costUsd": 0.0001101,
-            "durationMs": 1122,
+            "durationMs": 1055,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-apply-coupon\"}",
             "action": {
               "action": "click",
@@ -246,7 +246,7 @@
             "totalTokens": 3684,
             "tokenSource": "api_usage",
             "costUsd": 0.00011268,
-            "durationMs": 921,
+            "durationMs": 988,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#coupon-code-input\", \"value\": \"DISCOUNT20\"}",
             "action": {
               "action": "type",
@@ -267,7 +267,7 @@
             "totalTokens": 3757,
             "tokenSource": "api_usage",
             "costUsd": 0.00011415,
-            "durationMs": 1094,
+            "durationMs": 1023,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-apply-coupon\"}",
             "action": {
               "action": "click",
@@ -291,8 +291,8 @@
         "promptTokens": 17813,
         "outputTokens": 110,
         "totalTokens": 17923,
-        "costUsd": 0.000202,
-        "durationMs": 6054,
+        "costUsd": 0.00029877,
+        "durationMs": 7321,
         "log": [
           {
             "step": 1,
@@ -301,8 +301,8 @@
             "outputTokens": 22,
             "totalTokens": 3427,
             "tokenSource": "api_usage",
-            "costUsd": 0.00001493,
-            "durationMs": 1133,
+            "costUsd": 0.00010479,
+            "durationMs": 3120,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-fullname\", \"value\": \"John Doe\"}",
             "action": {
               "action": "type",
@@ -322,8 +322,8 @@
             "outputTokens": 24,
             "totalTokens": 3503,
             "tokenSource": "api_usage",
-            "costUsd": 0.00010034,
-            "durationMs": 1228,
+            "costUsd": 0.00010725,
+            "durationMs": 1022,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-address\", \"value\": \"123 Market St\"}",
             "action": {
               "action": "type",
@@ -344,7 +344,7 @@
             "totalTokens": 3586,
             "tokenSource": "api_usage",
             "costUsd": 0.00002689,
-            "durationMs": 1386,
+            "durationMs": 1023,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-postal\", \"value\": \"94105\"}",
             "action": {
               "action": "type",
@@ -365,7 +365,7 @@
             "totalTokens": 3668,
             "tokenSource": "api_usage",
             "costUsd": 0.00002917,
-            "durationMs": 1069,
+            "durationMs": 1002,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-email\", \"value\": \"john@example.com\"}",
             "action": {
               "action": "type",
@@ -386,7 +386,7 @@
             "totalTokens": 3739,
             "tokenSource": "api_usage",
             "costUsd": 0.00003067,
-            "durationMs": 1217,
+            "durationMs": 1143,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-save-address\"}",
             "action": {
               "action": "click",
@@ -409,13 +409,13 @@
         "taskName": "End-to-End Order Transaction",
         "agentType": "DOM-Actuation (Baseline)",
         "model": "upstage/solar-mini-4-5",
-        "success": true,
-        "steps": 8,
-        "promptTokens": 29898,
-        "outputTokens": 161,
-        "totalTokens": 30059,
-        "costUsd": 0.00039786,
-        "durationMs": 10682,
+        "success": false,
+        "steps": 12,
+        "promptTokens": 46020,
+        "outputTokens": 201,
+        "totalTokens": 46221,
+        "costUsd": 0.00053379,
+        "durationMs": 14099,
         "log": [
           {
             "step": 1,
@@ -425,7 +425,7 @@
             "totalTokens": 3444,
             "tokenSource": "api_usage",
             "costUsd": 0.00001526,
-            "durationMs": 1056,
+            "durationMs": 1228,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-add-PROD-101\"}",
             "action": {
               "action": "click",
@@ -444,7 +444,7 @@
             "totalTokens": 3571,
             "tokenSource": "api_usage",
             "costUsd": 0.00001862,
-            "durationMs": 1300,
+            "durationMs": 1329,
             "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
             "action": {
               "action": "click",
@@ -459,11 +459,163 @@
             "step": 3,
             "domSizeChars": 10331,
             "promptTokens": 3619,
-            "outputTokens": 22,
-            "totalTokens": 3641,
+            "outputTokens": 15,
+            "totalTokens": 3634,
             "tokenSource": "api_usage",
-            "costUsd": 0.00002135,
-            "durationMs": 1187,
+            "costUsd": 0.00002051,
+            "durationMs": 1637,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 4,
+            "domSizeChars": 10331,
+            "promptTokens": 3682,
+            "outputTokens": 15,
+            "totalTokens": 3697,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001549,
+            "durationMs": 1533,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 5,
+            "domSizeChars": 10331,
+            "promptTokens": 3745,
+            "outputTokens": 15,
+            "totalTokens": 3760,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00011415,
+            "durationMs": 729,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 6,
+            "domSizeChars": 10331,
+            "promptTokens": 3808,
+            "outputTokens": 15,
+            "totalTokens": 3823,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001927,
+            "durationMs": 1113,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 7,
+            "domSizeChars": 10331,
+            "promptTokens": 3871,
+            "outputTokens": 15,
+            "totalTokens": 3886,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00002116,
+            "durationMs": 1230,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 8,
+            "domSizeChars": 10331,
+            "promptTokens": 3934,
+            "outputTokens": 15,
+            "totalTokens": 3949,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001614,
+            "durationMs": 1123,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 9,
+            "domSizeChars": 10331,
+            "promptTokens": 3997,
+            "outputTokens": 15,
+            "totalTokens": 4012,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001803,
+            "durationMs": 1125,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 10,
+            "domSizeChars": 10331,
+            "promptTokens": 4060,
+            "outputTokens": 15,
+            "totalTokens": 4075,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00001992,
+            "durationMs": 1124,
+            "rawResponse": "{\"action\": \"click\", \"selector\": \"#input-fullname\"}",
+            "action": {
+              "action": "click",
+              "selector": "#input-fullname"
+            },
+            "result": {
+              "success": false,
+              "error": "Clickable element not found: #input-fullname"
+            }
+          },
+          {
+            "step": 11,
+            "domSizeChars": 10331,
+            "promptTokens": 4124,
+            "outputTokens": 22,
+            "totalTokens": 4146,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00012636,
+            "durationMs": 921,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-fullname\", \"value\": \"John Doe\"}",
             "action": {
               "action": "type",
@@ -477,14 +629,14 @@
             }
           },
           {
-            "step": 4,
+            "step": 12,
             "domSizeChars": 10339,
-            "promptTokens": 3694,
+            "promptTokens": 4200,
             "outputTokens": 24,
-            "totalTokens": 3718,
+            "totalTokens": 4224,
             "tokenSource": "api_usage",
-            "costUsd": 0.0001137,
-            "durationMs": 1122,
+            "costUsd": 0.00012888,
+            "durationMs": 988,
             "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-address\", \"value\": \"123 Market St\"}",
             "action": {
               "action": "type",
@@ -496,113 +648,19 @@
               "updated": "#input-address",
               "value": "123 Market St"
             }
-          },
-          {
-            "step": 5,
-            "domSizeChars": 10352,
-            "promptTokens": 3776,
-            "outputTokens": 25,
-            "totalTokens": 3801,
-            "tokenSource": "api_usage",
-            "costUsd": 0.00003334,
-            "durationMs": 1339,
-            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-postal\", \"value\": \"94105\"}",
-            "action": {
-              "action": "type",
-              "selector": "#input-postal",
-              "value": "94105"
-            },
-            "result": {
-              "success": true,
-              "updated": "#input-postal",
-              "value": "94105"
-            }
-          },
-          {
-            "step": 6,
-            "domSizeChars": 10357,
-            "promptTokens": 3860,
-            "outputTokens": 23,
-            "totalTokens": 3883,
-            "tokenSource": "api_usage",
-            "costUsd": 0.00011856,
-            "durationMs": 2213,
-            "rawResponse": "{\"action\": \"type\", \"selector\": \"#input-email\", \"value\": \"john@example.com\"}",
-            "action": {
-              "action": "type",
-              "selector": "#input-email",
-              "value": "john@example.com"
-            },
-            "result": {
-              "success": true,
-              "updated": "#input-email",
-              "value": "john@example.com"
-            }
-          },
-          {
-            "step": 7,
-            "domSizeChars": 10373,
-            "promptTokens": 3938,
-            "outputTokens": 16,
-            "totalTokens": 3954,
-            "tokenSource": "api_usage",
-            "costUsd": 0.00003712,
-            "durationMs": 1194,
-            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-save-address\"}",
-            "action": {
-              "action": "click",
-              "selector": "#btn-save-address"
-            },
-            "result": {
-              "success": true,
-              "shippingAddress": {
-                "fullName": "John Doe",
-                "address": "123 Market St",
-                "postalCode": "94105",
-                "email": "john@example.com"
-              }
-            }
-          },
-          {
-            "step": 8,
-            "domSizeChars": 10373,
-            "promptTokens": 4031,
-            "outputTokens": 16,
-            "totalTokens": 4047,
-            "tokenSource": "api_usage",
-            "costUsd": 0.00003991,
-            "durationMs": 1211,
-            "rawResponse": "{\"action\": \"click\", \"selector\": \"#btn-submit-order\"}",
-            "action": {
-              "action": "click",
-              "selector": "#btn-submit-order"
-            },
-            "result": {
-              "success": true,
-              "orderId": "ORD-1797407684744",
-              "orderStatus": "completed",
-              "totals": {
-                "subtotal": 75,
-                "discount": 0,
-                "shipping": 9.99,
-                "tax": 6,
-                "finalTotal": 90.99
-              },
-              "shippingTo": "John Doe"
-            }
           }
         ]
       }
     ]
   },
   "change_webmcp": {
-    "totalSteps": 8,
-    "avgStepsPerTask": 1.6,
-    "totalPromptTokens": 9529,
-    "totalOutputTokens": 245,
-    "totalTokens": 9774,
-    "totalCostUsd": 0.00028762,
-    "totalDurationMs": 8274,
+    "totalSteps": 9,
+    "avgStepsPerTask": 1.8,
+    "totalPromptTokens": 10752,
+    "totalOutputTokens": 274,
+    "totalTokens": 11026,
+    "totalCostUsd": 0.00032779,
+    "totalDurationMs": 12984,
     "successCount": 5,
     "successRate": 100,
     "tasks": [
@@ -617,7 +675,7 @@
         "outputTokens": 26,
         "totalTokens": 1131,
         "costUsd": 0.00003627,
-        "durationMs": 1073,
+        "durationMs": 1328,
         "log": [
           {
             "step": 1,
@@ -627,7 +685,7 @@
             "totalTokens": 1131,
             "tokenSource": "api_usage",
             "costUsd": 0.00003627,
-            "durationMs": 1070,
+            "durationMs": 1324,
             "rawResponse": "{\"tool\": \"searchProducts\", \"args\": {\"query\": \"jacket\", \"maxPrice\": 80}}",
             "toolCalls": [
               {
@@ -673,7 +731,7 @@
         "outputTokens": 25,
         "totalTokens": 1128,
         "costUsd": 0.00003609,
-        "durationMs": 968,
+        "durationMs": 1023,
         "log": [
           {
             "step": 1,
@@ -683,7 +741,7 @@
             "totalTokens": 1128,
             "tokenSource": "api_usage",
             "costUsd": 0.00003609,
-            "durationMs": 966,
+            "durationMs": 1021,
             "rawResponse": "{\"tool\": \"filterCatalog\", \"args\": {\"category\": \"electronics\", \"sortBy\": \"rating_desc\"}}",
             "toolCalls": [
               {
@@ -732,12 +790,12 @@
         "agentType": "WebMCP (Change)",
         "model": "upstage/solar-mini-4-5",
         "success": true,
-        "steps": 2,
-        "promptTokens": 2372,
-        "outputTokens": 50,
-        "totalTokens": 2422,
-        "costUsd": 0.00007716,
-        "durationMs": 1965,
+        "steps": 3,
+        "promptTokens": 3595,
+        "outputTokens": 79,
+        "totalTokens": 3674,
+        "costUsd": 0.00011733,
+        "durationMs": 3430,
         "log": [
           {
             "step": 1,
@@ -747,7 +805,23 @@
             "totalTokens": 1151,
             "tokenSource": "api_usage",
             "costUsd": 0.00003714,
-            "durationMs": 952,
+            "durationMs": 1125,
+            "rawResponse": "{\"tool\": \"addToCart\", \"args\": {\"productId\": \"PROD-101\", \"quantity\": 2}}}",
+            "toolCalls": [
+              {
+                "error": "Invalid JSON: Unexpected non-whitespace character after JSON at position 71 (line 1 column 72)"
+              }
+            ]
+          },
+          {
+            "step": 2,
+            "toolsSchemaChars": 3517,
+            "promptTokens": 1172,
+            "outputTokens": 29,
+            "totalTokens": 1201,
+            "tokenSource": "api_usage",
+            "costUsd": 0.00003864,
+            "durationMs": 1228,
             "rawResponse": "{\"tool\": \"addToCart\", \"args\": {\"productId\": \"PROD-101\", \"quantity\": 2}}",
             "toolCalls": [
               {
@@ -772,14 +846,14 @@
             ]
           },
           {
-            "step": 2,
+            "step": 3,
             "toolsSchemaChars": 3517,
-            "promptTokens": 1250,
+            "promptTokens": 1301,
             "outputTokens": 21,
-            "totalTokens": 1271,
+            "totalTokens": 1322,
             "tokenSource": "api_usage",
-            "costUsd": 0.00004002,
-            "durationMs": 1007,
+            "costUsd": 0.00004155,
+            "durationMs": 1071,
             "rawResponse": "{\"tool\": \"applyCoupon\", \"args\": {\"couponCode\": \"DISCOUNT20\"}}",
             "toolCalls": [
               {
@@ -808,7 +882,7 @@
         "outputTokens": 50,
         "totalTokens": 1173,
         "costUsd": 0.00003969,
-        "durationMs": 887,
+        "durationMs": 1025,
         "log": [
           {
             "step": 1,
@@ -818,7 +892,7 @@
             "totalTokens": 1173,
             "tokenSource": "api_usage",
             "costUsd": 0.00003969,
-            "durationMs": 885,
+            "durationMs": 1023,
             "rawResponse": "{\"tool\": \"setShippingAddress\", \"args\": {\"fullName\": \"John Doe\", \"address\": \"123 Market St\", \"postalCode\": \"94105\", \"email\": \"john@example.com\"}}",
             "toolCalls": [
               {
@@ -854,7 +928,7 @@
         "outputTokens": 94,
         "totalTokens": 3920,
         "costUsd": 0.00009841,
-        "durationMs": 3381,
+        "durationMs": 6178,
         "log": [
           {
             "step": 1,
@@ -864,7 +938,7 @@
             "totalTokens": 1171,
             "tokenSource": "api_usage",
             "costUsd": 0.00003774,
-            "durationMs": 1335,
+            "durationMs": 4436,
             "rawResponse": "{\"tool\": \"addToCart\", \"args\": {\"productId\": \"PROD-101\", \"quantity\": 1}}",
             "toolCalls": [
               {
@@ -896,7 +970,7 @@
             "totalTokens": 1320,
             "tokenSource": "api_usage",
             "costUsd": 0.0000441,
-            "durationMs": 1018,
+            "durationMs": 920,
             "rawResponse": "{\"tool\": \"setShippingAddress\", \"args\": {\"fullName\": \"John Doe\", \"address\": \"123 Market St\", \"postalCode\": \"94105\", \"email\": \"john@example.com\"}}",
             "toolCalls": [
               {
@@ -927,7 +1001,7 @@
             "totalTokens": 1429,
             "tokenSource": "api_usage",
             "costUsd": 0.00001657,
-            "durationMs": 1024,
+            "durationMs": 818,
             "rawResponse": "{\"tool\": \"submitCheckoutOrder\", \"args\": {}}",
             "toolCalls": [
               {
@@ -935,7 +1009,7 @@
                 "args": {},
                 "result": {
                   "success": true,
-                  "orderId": "ORD-1797407688125",
+                  "orderId": "ORD-1797469161846",
                   "orderStatus": "completed",
                   "totals": {
                     "subtotal": 75,

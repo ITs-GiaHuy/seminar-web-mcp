@@ -4,7 +4,7 @@ https://github.com/ITs-GiaHuy/seminar-web-mcp
 
 **Course**: CSC13114 · Advanced Web Application Development (23KTPM1)  
 **Topic**: A1 — WebMCP: A page exposes its functions to in-browser agents (W3C community draft, in trial in Chrome)  
-**Authors**: [Member 1 Name – MSSV], [Member 2 Name – MSSV], [Member 3 Name – MSSV]  
+**Authors**: Ho Van Khai (23127059), Ngo Tran Quang Dat (23127341), Nguyen Gia Huy (23127378)  
 
 ---
 
